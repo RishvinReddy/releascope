@@ -57,7 +57,7 @@ export const LandingFooter: React.FC = () => {
         <div className="lp-footer-grid">
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-              <img src="/logo-icon.png" alt="" style={{ width: 28, height: 28, borderRadius: 6 }} aria-hidden="true" />
+              <img src="/logo-icon.png" alt="" style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} aria-hidden="true" />
               <strong className="lp-type-display" style={{ fontSize: 20, color: '#FFFFFF' }}>
                 Releascope
               </strong>
