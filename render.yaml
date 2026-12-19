@@ -1,0 +1,35 @@
+# ==============================================================================
+# DeployPulse — Render Infrastructure as Code Blueprint
+# ==============================================================================
+# Architecture: Single-instance Web Service with Persistent Disk for SQLite
+# Note: Persistent Disks require Render Starter instance type ($7/mo + $0.25/GB disk)
+# ==============================================================================
+
+services:
+  - type: web
+    name: deploypulse
+    runtime: docker
+    dockerfilePath: Dockerfile
+    plan: starter
+    region: oregon
+    branch: main
+    healthCheckPath: /api/health
+    disk:
+      name: deploypulse-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      - key: DATABASE_PATH
+        value: /app/data/deploypulse.sqlite
+      - key: FRONTEND_DIST_PATH
+        value: /app/packages/frontend/dist
+      - key: CORS_ORIGIN
+        value: false
+      - key: MAX_LOG_SIZE_BYTES
+        value: "10485760"
+      - key: GITHUB_TOKEN
+        sync: false

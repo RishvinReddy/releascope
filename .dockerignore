@@ -1,0 +1,47 @@
+# Git & GitHub metadata
+.git
+.github
+.gitignore
+
+# Dependencies & Build Artifacts
+node_modules
+**/node_modules
+dist
+**/dist
+build
+coverage
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment & Secrets (NEVER include in container image)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local SQLite databases (Must reside in persistent Docker volumes)
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+
+# Testing & Development files
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+vitest.config.*
+
+# IDE & Editor files
+.vscode
+.idea
+.editorconfig
+.gemini
+.agent
+
+# Documentation & Blueprints
+docs/
+blueprint.txt

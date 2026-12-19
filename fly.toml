@@ -1,0 +1,49 @@
+# ==============================================================================
+# DeployPulse — Fly.io Production Deployment Specification
+# ==============================================================================
+# Architecture: Single-instance container with persistent NVMe volume for SQLite
+# Pricing: Hobby / Pay-as-you-go (~$2-$3/month), automatic Let's Encrypt HTTPS
+# ==============================================================================
+
+app = "deploypulse"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "3001"
+  DATABASE_PATH = "/app/data/deploypulse.sqlite"
+  FRONTEND_DIST_PATH = "/app/packages/frontend/dist"
+  CORS_ORIGIN = "false"
+  MAX_LOG_SIZE_BYTES = "10485760"
+
+# Persistent NVMe storage for SQLite (single-writer model)
+# Created via: fly volumes create deploypulse_data --size 1
+[mounts]
+  source = "deploypulse_data"
+  destination = "/app/data"
+
+[http_service]
+  internal_port = 3001
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 100
+    hard_limit = 200
+
+  [[http_service.checks]]
+    grace_period = "15s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/api/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

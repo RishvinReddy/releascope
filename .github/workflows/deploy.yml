@@ -1,0 +1,135 @@
+name: DeployPulse Production Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        description: 'Target Deployment Environment'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deployment-production
+  cancel-in-progress: false
+
+jobs:
+  pre-deploy-validation:
+    name: Pre-Deployment Verification Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Type Check Monorepo Workspaces
+        run: npm run typecheck
+
+      - name: Run Complete Test Suite
+        run: npm test
+
+      - name: Verify Zero Production Vulnerabilities
+        run: npm audit --omit=dev
+
+      - name: Build Production Distribution
+        run: npm run build
+
+  deploy:
+    name: Deploy Container to Production Host
+    needs: pre-deploy-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ steps.resolve-url.outputs.app_url }}
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Deploy to Fly.io if FLY_API_TOKEN is configured in repository secrets
+      - name: Deploy to Fly.io
+        if: ${{ secrets.FLY_API_TOKEN != '' }}
+        uses: superfly/flyctl-actions/setup-flyctl@master
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Execute Fly Deployment
+        if: ${{ secrets.FLY_API_TOKEN != '' }}
+        run: flyctl deploy --remote-only --config fly.toml
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      # Deploy to Render if RENDER_DEPLOY_HOOK_URL is configured in repository secrets
+      - name: Trigger Render Deploy Hook
+        if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
+        run: |
+          echo "Triggering deployment hook on Render..."
+          curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+
+      - name: Resolve Application Deployment URL
+        id: resolve-url
+        if: ${{ secrets.FLY_API_TOKEN != '' || secrets.RENDER_DEPLOY_HOOK_URL != '' }}
+        run: |
+          APP_URL="${{ secrets.PRODUCTION_APP_URL }}"
+          if [ -z "$APP_URL" ]; then
+            APP_URL="https://deploypulse.fly.dev"
+          fi
+          echo "app_url=$APP_URL" >> $GITHUB_OUTPUT
+
+      # Post-Deployment Automated Smoke Test
+      - name: Post-Deployment Health Check Smoke Test
+        if: ${{ secrets.FLY_API_TOKEN != '' || secrets.RENDER_DEPLOY_HOOK_URL != '' }}
+        run: |
+          TARGET_URL="${{ steps.resolve-url.outputs.app_url }}/api/health"
+          echo "Polling health endpoint: $TARGET_URL"
+          MAX_RETRIES=12
+          SLEEP_SECS=10
+          SUCCESS=0
+
+          for i in $(seq 1 $MAX_RETRIES); do
+            echo "Health check attempt $i of $MAX_RETRIES..."
+            HTTP_CODE=$(curl -s -o /tmp/health_response.json -w "%{http_code}" "$TARGET_URL" || true)
+            if [ "$HTTP_CODE" -eq 200 ]; then
+              STATUS=$(grep -o '"status":"ok"' /tmp/health_response.json || true)
+              DB=$(grep -o '"database":"connected"' /tmp/health_response.json || true)
+              if [ -n "$STATUS" ] && [ -n "$DB" ]; then
+                echo "Post-deployment health check PASSED (HTTP 200, status=ok, database=connected)."
+                cat /tmp/health_response.json
+                SUCCESS=1
+                break
+              fi
+            fi
+            echo "Waiting $SLEEP_SECS seconds before retry (received HTTP $HTTP_CODE)..."
+            sleep $SLEEP_SECS
+          done
+
+          if [ "$SUCCESS" -ne 1 ]; then
+            echo "Post-deployment health check FAILED after $MAX_RETRIES attempts."
+            cat /tmp/health_response.json 2>/dev/null || true
+            exit 1
+          fi

@@ -1,0 +1,31 @@
+{
+  "name": "deploypulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DeployPulse — Intelligent Deployment Failure Analyzer",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build:shared": "npm run build --workspace=@deploypulse/shared",
+    "build:backend": "npm run build --workspace=@deploypulse/backend",
+    "build:frontend": "npm run build --workspace=@deploypulse/frontend",
+    "build": "npm run build:shared && npm run build:backend && npm run build:frontend",
+    "dev:backend": "npm run dev --workspace=@deploypulse/backend",
+    "dev:frontend": "npm run dev --workspace=@deploypulse/frontend",
+    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "keywords": [
+    "ci-cd",
+    "github-actions",
+    "failure-analyzer",
+    "devops",
+    "deployment"
+  ],
+  "author": "",
+  "license": "MIT",
+  "overrides": {
+    "dompurify": "^3.5.1"
+  }
+}

@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="100%" height="100%">
+  <defs>
+    <!-- Background Canvas Gradients -->
+    <linearGradient id="bg-canvas" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="50%" stop-color="#0a101f"/>
+      <stop offset="100%" stop-color="#060911"/>
+    </linearGradient>
+
+    <!-- Aurora Glow Gradients -->
+    <radialGradient id="aurora-blue" cx="20%" cy="10%" r="60%">
+      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.35"/>
+      <stop offset="60%" stop-color="#1d4ed8" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="aurora-cyan" cx="80%" cy="30%" r="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.30"/>
+      <stop offset="70%" stop-color="#0891b2" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="aurora-purple" cx="50%" cy="90%" r="55%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.22"/>
+      <stop offset="70%" stop-color="#6d28d9" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Metallic & Neon Stroke Gradients -->
+    <linearGradient id="glow-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+
+    <linearGradient id="card-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.4"/>
+      <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#1e293b" stop-opacity="0.6"/>
+    </linearGradient>
+
+    <linearGradient id="text-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#e0f2fe"/>
+      <stop offset="80%" stop-color="#93c5fd"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+
+    <!-- Filters for Glow & Shadows -->
+    <filter id="glow-soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <filter id="glow-pulse" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <filter id="card-shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#000000" flood-opacity="0.6" />
+    </filter>
+
+    <!-- Embedded CSS with Sleek Transitions & Animations -->
+    <style>
+      @keyframes pulseGlow {
+        0%, 100% { opacity: 0.4; transform: scale(1); }
+        50% { opacity: 0.8; transform: scale(1.04); }
+      }
+      @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-4px); }
+      }
+      @keyframes radarSweep {
+        0% { stroke-dashoffset: 0; }
+        100% { stroke-dashoffset: -120; }
+      }
+      @keyframes cursorBlink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+      }
+      .pulse-item {
+        animation: pulseGlow 4s ease-in-out infinite;
+        transform-origin: center;
+      }
+      .float-item {
+        animation: floatSlow 6s ease-in-out infinite;
+      }
+      .radar-line {
+        stroke-dasharray: 8 6;
+        animation: radarSweep 8s linear infinite;
+      }
+      .cursor-blink {
+        animation: cursorBlink 1s step-end infinite;
+      }
+      .text-title {
+        font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-weight: 800;
+      }
+      .text-mono {
+        font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+      }
+      .text-sans {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
+    </style>
+  </defs>
+
+  <!-- 1. Background Layers -->
+  <rect width="1200" height="420" fill="url(#bg-canvas)" rx="16"/>
+  <rect width="1200" height="420" fill="url(#aurora-blue)" rx="16"/>
+  <rect width="1200" height="420" fill="url(#aurora-cyan)" rx="16"/>
+  <rect width="1200" height="420" fill="url(#aurora-purple)" rx="16"/>
+
+  <!-- Geometric Circuit Grid Background Pattern -->
+  <g opacity="0.08" stroke="#38bdf8" stroke-width="1">
+    <line x1="0" y1="60" x2="1200" y2="60"/>
+    <line x1="0" y1="140" x2="1200" y2="140"/>
+    <line x1="0" y1="220" x2="1200" y2="220"/>
+    <line x1="0" y1="300" x2="1200" y2="300"/>
+    <line x1="0" y1="380" x2="1200" y2="380"/>
+    <line x1="160" y1="0" x2="160" y2="420"/>
+    <line x1="360" y1="0" x2="360" y2="420"/>
+    <line x1="560" y1="0" x2="560" y2="420"/>
+    <line x1="760" y1="0" x2="760" y2="420"/>
+    <line x1="960" y1="0" x2="960" y2="420"/>
+    <line x1="1160" y1="0" x2="1160" y2="420"/>
+  </g>
+
+  <!-- Dynamic Glowing Orbs -->
+  <circle cx="110" cy="80" r="140" fill="#06b6d4" opacity="0.12" filter="url(#glow-pulse)" class="pulse-item" />
+  <circle cx="1080" cy="180" r="160" fill="#3b82f6" opacity="0.15" filter="url(#glow-pulse)" class="pulse-item" />
+
+  <!-- 2. Left Column: Brand, Positioning & Safety Matrix -->
+  <g transform="translate(64, 44)">
+    <!-- Brand Identity Header -->
+    <g transform="translate(0, 0)">
+      <!-- DeployPulse Logo Shield -->
+      <rect x="0" y="0" width="48" height="48" rx="14" fill="#0b1329" stroke="url(#card-stroke)" stroke-width="1.5" />
+      <path d="M14 26 C14 20, 18 16, 24 16 C28.5 16, 32 18.5, 33.5 22 C37 22.5, 39 25, 39 28 C39 31.5, 36 34, 32 34 L16 34 C13 34, 11 31.5, 11 28.5 C11 26.5, 12.5 24.8, 14 24" 
+            fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="28" cy="22" r="3" fill="#10b981" />
+      <path d="M20 28 L23 25 L26 29 L30 23" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+      <!-- Brand Typography -->
+      <text x="62" y="32" class="text-title" font-size="28" fill="url(#text-gradient)" letter-spacing="-0.03em">DeployPulse</text>
+
+      <!-- Architecture Badge -->
+      <rect x="250" y="10" width="190" height="26" rx="13" fill="#0e172a" stroke="#1e293b" stroke-width="1" />
+      <circle cx="264" cy="23" r="4" fill="#34d399" />
+      <text x="276" y="27" class="text-mono" font-size="10.5" font-weight="700" fill="#38bdf8" letter-spacing="0.08em">DEVOPS INTELLIGENCE v13.1</text>
+    </g>
+
+    <!-- Main Headline & Value Proposition -->
+    <text x="0" y="96" class="text-title" font-size="34" fill="#ffffff" letter-spacing="-0.025em">
+      Deterministic Policy Gates Meet
+    </text>
+    <text x="0" y="136" class="text-title" font-size="34" fill="url(#glow-stroke)" letter-spacing="-0.025em">
+      Local AI Code Intelligence
+    </text>
+
+    <!-- Subtitle Description -->
+    <text x="0" y="174" class="text-sans" font-size="14.5" fill="#94a3b8" font-weight="400">
+      Real-time GitHub Actions failure correlation, directional diff grounding,
+    </text>
+    <text x="0" y="196" class="text-sans" font-size="14.5" fill="#94a3b8" font-weight="400">
+      and local Qwen2.5-Coder inference. Zero cloud LLM telemetry egress.
+    </text>
+
+    <!-- Tripartite Trust Pillars Banner -->
+    <g transform="translate(0, 226)">
+      <rect x="0" y="0" width="460" height="42" rx="10" fill="#090f1f" stroke="#1e293b" stroke-width="1" />
+      
+      <!-- Pillar 1 -->
+      <rect x="8" y="7" width="128" height="28" rx="7" fill="rgba(99, 102, 241, 0.15)" stroke="rgba(99, 102, 241, 0.4)" stroke-width="1" />
+      <text x="18" y="25" class="text-sans" font-size="11" font-weight="700" fill="#a5b4fc">1. Qwen Proposes</text>
+
+      <path d="M144 21 L154 21" stroke="#475569" stroke-width="1.5" stroke-linecap="round" />
+
+      <!-- Pillar 2 -->
+      <rect x="162" y="7" width="146" height="28" rx="7" fill="rgba(16, 185, 129, 0.15)" stroke="rgba(16, 185, 129, 0.4)" stroke-width="1" />
+      <text x="172" y="25" class="text-sans" font-size="11" font-weight="700" fill="#6ee7b7">2. Rules Validate (47)</text>
+
+      <path d="M316 21 L326 21" stroke="#475569" stroke-width="1.5" stroke-linecap="round" />
+
+      <!-- Pillar 3 -->
+      <rect x="334" y="7" width="118" height="28" rx="7" fill="rgba(245, 158, 11, 0.15)" stroke="rgba(245, 158, 11, 0.4)" stroke-width="1" />
+      <text x="344" y="25" class="text-sans" font-size="11" font-weight="700" fill="#fcd34d">3. Human Ships</text>
+    </g>
+  </g>
+
+  <!-- 3. Right Column: High-Fidelity Console Simulation (Floating) -->
+  <g transform="translate(560, 40)" class="float-item" filter="url(#card-shadow)">
+    <!-- Terminal Outer Frame -->
+    <rect x="0" y="0" width="576" height="268" rx="14" fill="#090e1c" stroke="url(#card-stroke)" stroke-width="1.2" />
+
+    <!-- Topbar with Traffic Lights & Target Path -->
+    <rect x="0" y="0" width="576" height="36" rx="14" fill="#0e172a" />
+    <path d="M0 24 L0 36 L576 36 L576 24" fill="#0e172a" />
+    <line x1="0" y1="36" x2="576" y2="36" stroke="#1e293b" stroke-width="1" />
+
+    <!-- Window Dots -->
+    <circle cx="20" cy="18" r="5" fill="#ef4444" />
+    <circle cx="36" cy="18" r="5" fill="#f59e0b" />
+    <circle cx="52" cy="18" r="5" fill="#10b981" />
+
+    <!-- Terminal Title -->
+    <text x="74" y="22" class="text-mono" font-size="11" fill="#64748b">deploypulse-terminal — review-engine:commit-9a224ed</text>
+    
+    <!-- Active Safety Gate Pill -->
+    <rect x="466" y="8" width="96" height="20" rx="10" fill="rgba(16, 185, 129, 0.15)" stroke="rgba(16, 185, 129, 0.35)" />
+    <circle cx="478" cy="18" r="3.5" fill="#34d399" />
+    <text x="486" y="22" class="text-mono" font-size="9.5" font-weight="700" fill="#34d399">GATE ACTIVE</text>
+
+    <!-- Terminal Content Area -->
+    <g transform="translate(20, 52)">
+      <!-- Target Repo, Branch & Dual Alerts -->
+      <text x="0" y="14" class="text-mono" font-size="12" font-weight="700" fill="#38bdf8">YashwanthNavari/testingfile</text>
+      <text x="180" y="14" class="text-mono" font-size="11" fill="#64748b">branch:</text>
+      <text x="232" y="14" class="text-mono" font-size="11" fill="#e2e8f0">deploypulse/manual-ai-test</text>
+
+      <!-- Alert Badges -->
+      <rect x="408" y="1" width="128" height="18" rx="4" fill="rgba(239, 68, 68, 0.15)" stroke="rgba(239, 68, 68, 0.35)" />
+      <text x="414" y="13" class="text-mono" font-size="9" font-weight="700" fill="#f87171">✕ CI FAILURE DETECTED</text>
+
+      <!-- Row 2: Deterministic Correlation Box -->
+      <rect x="0" y="28" width="260" height="126" rx="8" fill="#040711" stroke="#1e293b" stroke-width="1" />
+      <text x="12" y="46" class="text-mono" font-size="9.5" font-weight="700" fill="#38bdf8" letter-spacing="0.05em">DETERMINISTIC 47-RULE GROUND TRUTH</text>
+      <text x="12" y="66" class="text-mono" font-size="10.5" fill="#e2e8f0">Rule: TEST_FAILURE (High Spec)</text>
+      <text x="12" y="84" class="text-mono" font-size="10" fill="#64748b">Expected: <tspan fill="#34d399" font-weight="700">0x4B3B3B3B</tspan></text>
+      <text x="12" y="102" class="text-mono" font-size="10" fill="#64748b">Received: <tspan fill="#f87171" font-weight="700">0x12345678</tspan></text>
+      <text x="12" y="122" class="text-mono" font-size="9.5" fill="#94a3b8">Source: <tspan fill="#38bdf8">src/checksum.ts:21</tspan></text>
+      <text x="12" y="140" class="text-mono" font-size="9" fill="#10b981">✓ Policy Override: CHANGES_REQUESTED</text>
+
+      <!-- Row 2: Directional Diff & Local Qwen Inference Box -->
+      <rect x="276" y="28" width="260" height="126" rx="8" fill="#040711" stroke="#1e293b" stroke-width="1" />
+      <text x="288" y="46" class="text-mono" font-size="9.5" font-weight="700" fill="#818cf8" letter-spacing="0.05em">QWEN2.5-CODER DIFF GROUNDING</text>
+      
+      <!-- Code Diff View -->
+      <rect x="286" y="54" width="240" height="42" rx="4" fill="#020617" stroke="#0f172a" />
+      <text x="294" y="68" class="text-mono" font-size="9" fill="#f87171">- crc = (crc &gt;&gt;&gt; 8) ^ table[idx]</text>
+      <text x="294" y="84" class="text-mono" font-size="9" fill="#34d399">+ crc = (crc &gt;&gt;&gt; 8) + table[idx]</text>
+
+      <text x="288" y="112" class="text-mono" font-size="9.5" fill="#34d399">✓ Root Cause: Replaced XOR with (+)</text>
+      <text x="288" y="128" class="text-mono" font-size="9" fill="#94a3b8">Patch: Restore XOR operator (^)</text>
+      <text x="288" y="142" class="text-mono" font-size="9" fill="#60a5fa">Validator: 6/6 checks verified</text>
+
+      <!-- Footer Terminal Line -->
+      <text x="0" y="174" class="text-mono" font-size="9.5" fill="#64748b">
+        deploypulse$ verify-invariants --model=qwen2.5-coder:3b --egress=none
+      </text>
+      <rect x="414" y="164" width="6" height="11" fill="#38bdf8" class="cursor-blink" />
+      <text x="424" y="174" class="text-mono" font-size="9.5" font-weight="700" fill="#34d399">0 CLOUD PACKETS LEAKED [OK]</text>
+    </g>
+  </g>
+
+  <!-- 4. Bottom Specifications & Metrics Ribbon -->
+  <g transform="translate(64, 334)">
+    <!-- Container Card -->
+    <rect x="0" y="0" width="1072" height="54" rx="12" fill="#090e1f" stroke="#1e293b" stroke-width="1" />
+
+    <!-- Metric 1: Repositories -->
+    <g transform="translate(32, 14)">
+      <text x="0" y="24" class="text-mono" font-size="20" font-weight="800" fill="#38bdf8">36</text>
+      <text x="36" y="17" class="text-sans" font-size="10.5" font-weight="700" fill="#e2e8f0">REPOSITORIES</text>
+      <text x="36" y="29" class="text-sans" font-size="9" fill="#64748b">30s polling cadence</text>
+    </g>
+
+    <line x1="190" y1="12" x2="190" y2="42" stroke="#1e293b" stroke-width="1"/>
+
+    <!-- Metric 2: Deterministic Rules -->
+    <g transform="translate(220, 14)">
+      <text x="0" y="24" class="text-mono" font-size="20" font-weight="800" fill="#34d399">47</text>
+      <text x="36" y="17" class="text-sans" font-size="10.5" font-weight="700" fill="#e2e8f0">GROUND RULES</text>
+      <text x="36" y="29" class="text-sans" font-size="9" fill="#64748b">Zero hallucination gate</text>
+    </g>
+
+    <line x1="390" y1="12" x2="390" y2="42" stroke="#1e293b" stroke-width="1"/>
+
+    <!-- Metric 3: Multi-Branch Support -->
+    <g transform="translate(420, 14)">
+      <text x="0" y="24" class="text-mono" font-size="20" font-weight="800" fill="#818cf8">500</text>
+      <text x="46" y="17" class="text-sans" font-size="10.5" font-weight="700" fill="#e2e8f0">BRANCH CAP</text>
+      <text x="46" y="29" class="text-sans" font-size="9" fill="#64748b">Deletion guard protected</text>
+    </g>
+
+    <line x1="590" y1="12" x2="590" y2="42" stroke="#1e293b" stroke-width="1"/>
+
+    <!-- Metric 4: Conditional Caching -->
+    <g transform="translate(620, 14)">
+      <text x="0" y="24" class="text-mono" font-size="20" font-weight="800" fill="#f59e0b">304</text>
+      <text x="44" y="17" class="text-sans" font-size="10.5" font-weight="700" fill="#e2e8f0">ETAG CACHING</text>
+      <text x="44" y="29" class="text-sans" font-size="9" fill="#64748b">0 quota on unchanged</text>
+    </g>
+
+    <line x1="790" y1="12" x2="790" y2="42" stroke="#1e293b" stroke-width="1"/>
+
+    <!-- Metric 5: Local Privacy -->
+    <g transform="translate(820, 14)">
+      <text x="0" y="24" class="text-mono" font-size="19" font-weight="800" fill="#10b981">100%</text>
+      <text x="56" y="17" class="text-sans" font-size="10.5" font-weight="700" fill="#e2e8f0">LOCAL INFERENCE</text>
+      <text x="56" y="29" class="text-sans" font-size="9" fill="#64748b">Qwen2.5-Coder on localhost</text>
+    </g>
+  </g>
+</svg>

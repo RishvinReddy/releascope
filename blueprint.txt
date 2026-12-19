@@ -1,0 +1,1138 @@
+# DeployPulse — Complete Project Build Blueprint
+
+Project planning document · Version 1.0 · October 23, 2026
+
+This is the master plan for building your project from an empty GitHub repository to a working, tested, deployed application with technical documentation and a demonstration suitable for an academic evaluation.
+
+The aim is not just to build a dashboard. We will build a complete developer tool with a defined problem, a real GitHub integration, a diagnostic engine, automated delivery, security checks, and measurable test results.
+
+## 1. Project charter: freeze the requirements before coding
+
+# DeployPulse
+
+Intelligent Deployment Failure Analyzer
+
+---
+
+CORE PROJECT DEFINITION
+
+**Problem:** Developers must often inspect lengthy CI/CD logs manually to find the cause of a failed build or deployment.
+
+**Solution:** DeployPulse retrieves GitHub Actions workflow information, analyzes failed job logs, identifies likely failure categories, highlights supporting log evidence, and recommends troubleshooting steps.
+
+**Primary users:** Developers, student project teams, and maintainers of GitHub repositories.
+
+**Primary outcome:** A working platform that demonstrates failure detection and explanation alongside a complete CI/CD engineering workflow.
+
+---
+
+Initial scope
+
+### Public repositories
+
+Delivery target
+
+### 10-day MVP plan
+
+Core diagnosis
+
+### Explainable rules engine
+
+Delivery method
+
+### Docker + CI/CD
+
+### Fixed technical decisions
+
+| Area                 | Decision                                      |
+| -------------------- | --------------------------------------------- |
+| Frontend             | React, Vite, TypeScript                       |
+| Backend              | Node.js, Express, TypeScript                  |
+| External integration | GitHub REST API                               |
+| Failure diagnosis    | Rule-based log analysis                       |
+| Data storage         | SQLite                                        |
+| Testing              | Vitest and Supertest                          |
+| Containerization     | Docker                                        |
+| Local orchestration  | Docker Compose                                |
+| Code hosting and CI  | GitHub and GitHub Actions                     |
+| Initial deployment   | A Docker-capable host with persistent storage |
+
+We will build the frontend and backend in one repository and package the finished application into one production container. This reduces deployment complexity and keeps the first version manageable.
+
+### What belongs in Version 1
+
+* Connect to publicly accessible GitHub repositories by owner and repository name.
+* Show recent workflow runs and their statuses.
+* Inspect workflow jobs and their results.
+* Retrieve logs from failed jobs.
+* Classify common failures and extract relevant evidence.
+* Recommend possible corrective actions.
+* Save sanitized analysis summaries and display analysis history.
+* Run automated tests and builds through GitHub Actions.
+* Package the app with Docker and deploy it.
+* Provide setup instructions, architecture documentation, test evidence, and a project demonstration.
+
+### What we will deliberately postpone
+
+We will not build private-repository OAuth or GitHub App authentication, Kubernetes orchestration, autonomous code modification, automatic workflow reruns, complex distributed monitoring, or a paid LLM integration in the initial version.
+
+These are not necessary to prove the central project idea. We can add selected advanced capabilities after the core system works reliably.
+
+---
+
+## 2. Define exactly how DeployPulse will work
+
+The entire user journey should be clear before implementation begins.
+
+**Step 1 — Enter a repository**
+
+Example: owner/repository
+
+**Step 2 — Load workflow runs**
+
+Branch, commit, workflow, status and duration
+
+**Step 3 — Select a failed run**
+
+Identify failed jobs and retrieve relevant logs
+
+**Step 4 — Analyze the failure**
+
+Classify the error, find evidence and select troubleshooting rules
+
+**Step 5 — Show the diagnosis**
+
+Likely cause, match strength, suggested fixes and GitHub link
+
+**Step 6 — Save the result**
+
+Store a sanitized report and update analysis history
+
+### Example of the intended output
+
+Suppose a GitHub Actions job fails because a required Node.js package cannot be resolved.
+
+DeployPulse should return something like this:
+
+## Deployment diagnosis
+
+(Failed)
+
+Illustrative example, not a real scan
+
+### Dependency installation failure
+
+The package manager could not resolve a compatible set of dependency versions.
+
+---
+
+Supporting evidence
+
+`ERESOLVE unable to resolve dependency tree`
+
+Recommended investigation
+
+1. Inspect the conflicting package versions.
+2. Review `package.json` and the lockfile.
+3. Reproduce installation with a clean dependency install.
+4. Run the test pipeline after resolving the conflict.
+
+   (Match strength: High) Based on a specific recognized error pattern
+
+The diagnosis must distinguish evidence from inference. A recognized error message is evidence; the proposed root cause is a conclusion based on that evidence. The tool should never claim to have verified a fix unless another test actually confirms it.
+
+---
+
+## 3. System architecture and data flow
+
+### Component architecture
+
+The frontend will never need direct access to a GitHub token or need to interpret raw GitHub API responses. The Express backend will normalize external data into a stable response format.
+
+### Responsibility of each component
+
+| Component         | Responsibility                                                     |
+| ----------------- | ------------------------------------------------------------------ |
+| React frontend    | Forms, run tables, filters, diagnosis display and history          |
+| Express API       | Input validation, request orchestration and error handling         |
+| GitHub API client | Retrieve repositories, runs, jobs and logs                         |
+| Log preprocessor  | Enforce size limits, redact sensitive values and normalize text    |
+| Diagnostic engine | Match log patterns, rank explanations and select remediation rules |
+| SQLite            | Persist analysis metadata and sanitized summaries                  |
+| GitHub Actions    | Validate every code change automatically                           |
+| Docker            | Standardize the application's runtime                              |
+| Deployment host   | Serve the application to evaluators                                |
+
+### GitHub integration: the exact API sequence
+
+The initial application is restricted to public repositories. GitHub documents endpoints for listing workflow runs and retrieving job logs; these public-resource requests can be made without authentication, although unauthenticated API rate limits apply. Private-repository access requires suitable authorization. ([docs.github.com][1], [docs.github.com][2])
+
+The implementation sequence is:
+
+1. Validate the owner and repository values.
+2. Verify that the requested public repository exists.
+3. Request the latest 20 workflow runs.
+4. Display the runs and allow filters by status, branch and workflow.
+5. Request the jobs for the selected workflow run.
+6. Select failed jobs and retrieve their logs.
+7. Analyze logs on the backend.
+8. Return the diagnosis and sanitized evidence.
+9. Persist the resulting report.
+10. Display the saved report alongside a direct link to the original GitHub run.
+
+Use the documented GitHub API version configured at implementation time, send the expected API headers, paginate where necessary, and handle rate-limit headers.
+
+**Important log-handling detail:** GitHub's job-log endpoint returns a redirect to a temporary download URL that expires after one minute. Fetch the log promptly, do not store that temporary URL, and do not treat it as a permanent resource. ([docs.github.com][2])
+
+---
+
+## 4. Backend API contract
+
+Before writing UI logic, we should define the internal APIs. This prevents the frontend and backend from drifting into incompatible implementations.
+
+All application endpoints will be under `/api`.
+
+| Method | Endpoint                                      | Purpose                                            |
+| ------ | --------------------------------------------- | -------------------------------------------------- |
+| `GET`  | `/api/health`                                 | Check application health and database connectivity |
+| `GET`  | `/api/repos/:owner/:repo`                     | Validate and retrieve repository metadata          |
+| `GET`  | `/api/repos/:owner/:repo/runs`                | List workflow runs with pagination and filtering   |
+| `GET`  | `/api/repos/:owner/:repo/runs/:runId/jobs`    | Retrieve workflow job details                      |
+| `POST` | `/api/repos/:owner/:repo/runs/:runId/analyze` | Analyze the failed jobs in a workflow run          |
+| `GET`  | `/api/analyses`                               | Retrieve recent saved analyses                     |
+| `GET`  | `/api/analyses/:analysisId`                   | Retrieve a saved diagnosis                         |
+
+### Rules for each endpoint
+
+**Health endpoint**
+
+Must return HTTP 200 when the service and required database access are available. Include a simple status field and application version. It must not reveal environment variables, credentials or internal infrastructure details.
+
+**Repository endpoint**
+
+Validate the owner and repository names before contacting GitHub. Return normalized repository metadata and a clear error if the repository is inaccessible.
+
+**Workflow runs endpoint**
+
+Accept parameters such as `page`, `perPage` and `conclusion`. Default to 20 runs per request, enforce a maximum page size of 100, and preserve the distinction between failed, cancelled, timed-out, in-progress and successful runs.
+
+**Jobs endpoint**
+
+Return the job name, status, conclusion, start and completion times, duration when available, and relevant step results. Do not retrieve every log until the user initiates an analysis.
+
+**Analysis endpoint**
+
+Accept a workflow run ID. The backend must verify that the run belongs to the requested repository, retrieve the corresponding jobs, select eligible failed jobs, fetch their logs, run the classifier, sanitize the output, save the results and return the diagnosis.
+
+Only the backend should be able to create analysis records. The frontend must not be able to submit arbitrary diagnosis results and make them appear verified.
+
+**History endpoints**
+
+Return the saved analysis summaries and their metadata. Since the MVP has no user accounts and uses public repository data, the demo history is shared application history, not a private per-user workspace. This must be disclosed in the interface and README.
+
+### Standard API error format
+
+All backend errors should use a consistent response shape.
+
+Implement equivalent responses for an invalid repository, inaccessible repository, missing workflow run, unavailable logs, unsupported result, database error and unexpected server error.
+
+Never return raw stack traces to the frontend.
+
+---
+
+## 5. Intelligent failure-analysis engine
+
+This is the core intellectual component of the project. It must have its own implementation, tests and documentation instead of being mixed into HTTP route handlers.
+
+### 5.1 Initial failure taxonomy
+
+Implement the following categories.
+
+| Category                    | Illustrative evidence                                         | Recommended investigation                                       |
+| --------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------- |
+| Dependency error            | `ERESOLVE`, dependency resolution errors                      | Compare declared and installed package versions                 |
+| Test failure                | `AssertionError`, failed test assertions                      | Inspect the failing test and reproduce the issue                |
+| Build or compilation        | Syntax errors, TypeScript compilation diagnostics             | Inspect the source location and build command                   |
+| Lint or formatting          | ESLint or Prettier errors                                     | Fix code-style and static-analysis findings                     |
+| Docker build                | `COPY failed`, image build errors                             | Inspect build context, Dockerfile paths and image configuration |
+| Missing configuration       | Missing required environment variables or configuration files | Verify required keys and configuration files exist              |
+| Permission or authorization | Permission denied or access-token errors within job logs      | Review the job's permissions and credential configuration       |
+| Network or timeout          | `ETIMEDOUT`, `ECONNRESET`, timed-out requests                 | Check connectivity, service availability and retry behavior     |
+| Resource limit              | Out-of-memory messages, process termination                   | Inspect memory usage, runner limits and workload size           |
+| Unknown                     | No recognized high-quality match                              | Show evidence and recommend manual inspection                   |
+
+These categories are initial rules, not a claim that all such failures can always be diagnosed from logs.
+
+### 5.2 Processing stages
+
+The analyzer should follow this exact sequence:
+
+1. **Normalize:** Convert line endings, remove irrelevant terminal control sequences and normalize repeated whitespace without deleting important error text.
+2. **Bound the input:** Enforce a configurable maximum log size. For large logs, retain bounded sections that include the tail of the output, where the final error summary commonly appears, and indicate when evidence was truncated.
+3. **Redact:** Mask recognizable access tokens, authorization headers, common cloud credentials and private-key blocks before saving or displaying any evidence.
+4. **Extract signals:** Identify matching patterns, retain line numbers when possible, and capture small snippets around relevant lines.
+5. **Classify:** Score matching rules, favoring specific error signatures over generic words such as “failed” or “error”.
+6. **Resolve ambiguity:** If several categories match, rank the strongest matches and avoid asserting a definitive root cause when the evidence is ambiguous.
+7. **Generate guidance:** Select predefined troubleshooting steps associated with the matched rule.
+8. **Persist the result:** Save the classification, match strength, redacted evidence and recommendations, but not the raw log or temporary log-download URL.
+
+### 5.3 Diagnostic output schema
+
+Every analysis should return a consistent structure similar to this:
+
+This is an illustrative response contract; the final fields should be standardized across every category.
+
+Use `matchStrength` rather than a made-up probability percentage. “High match strength” means a specific rule matched; it does not imply a scientifically calibrated probability that the diagnosis is correct. The severity is a separate engineering judgment.
+
+### 5.4 Rules-engine implementation
+
+Keep the rules in an independent module, for example:
+
+Each rule should include an ID, category, pattern or signal, specificity, severity, explanation and remediation steps.
+
+Do not rely on one huge regular expression. Use small, reviewed patterns with explicit precedence and fixture-based tests. An unknown error must produce a safe fallback rather than crash the application.
+
+---
+
+## 6. Database design
+
+Use SQLite for the first version. It gives the application persistent analysis history without requiring a separate database server.
+
+### Table: `analyses`
+
+| Column                 | Data type          | Purpose                         |
+| ---------------------- | ------------------ | ------------------------------- |
+| `id`                   | TEXT / primary key | Analysis record identifier      |
+| `repo_owner`           | TEXT               | Public GitHub repository owner  |
+| `repo_name`            | TEXT               | Repository name                 |
+| `run_id`               | INTEGER            | GitHub Actions workflow run ID  |
+| `job_id`               | INTEGER            | Analyzed workflow job ID        |
+| `workflow_name`        | TEXT               | Workflow display name           |
+| `branch`               | TEXT               | Branch associated with the run  |
+| `commit_sha`           | TEXT               | Commit identifier               |
+| `job_name`             | TEXT               | Failed job name                 |
+| `failure_category`     | TEXT               | Diagnostic category             |
+| `severity`             | TEXT               | Severity classification         |
+| `match_strength`       | TEXT               | High, medium or low             |
+| `summary`              | TEXT               | Short explanation               |
+| `evidence_json`        | TEXT               | Sanitized evidence snippets     |
+| `recommendations_json` | TEXT               | Recommended investigation steps |
+| `created_at`           | TEXT               | Analysis timestamp              |
+
+Add a unique constraint on repository, run ID and job ID so repeating an analysis updates or reuses the appropriate record instead of creating uncontrolled duplicates.
+
+For a run containing multiple failed jobs, retain separate job-level diagnoses and show an aggregate summary for the run.
+
+### Database rules
+
+* Use parameterized queries.
+* Store timestamps consistently in UTC.
+* Create the database and tables automatically at startup or through a migration.
+* Index commonly filtered columns such as repository, run ID and creation timestamp.
+* Do not store raw logs, authorization credentials, full environment dumps or temporary download URLs.
+* Keep the SQLite file on a persistent mounted volume in production.
+
+A container's writable filesystem may not survive redeployment on every hosting platform. Confirm persistent storage before choosing the host.
+
+---
+
+## 7. Frontend design specification
+
+The frontend should look like a developer-operations product rather than a generic academic CRUD application.
+
+These are visual references for the interface direction, not finalized screens.
+
+### Screen 1 — Overview dashboard
+
+The landing page should contain:
+
+* DeployPulse logo and project name.
+* Repository input with an Analyze Repository action.
+* Recent repositories or a set of public demo repositories.
+* Total workflow runs in the current result window.
+* Successful and failed runs.
+* Failure rate for the displayed sample.
+* Most frequently observed failure category.
+* Recent failed runs.
+* Connection and API status.
+
+**Important:** Label summary metrics accurately. If the application retrieves the latest 20 runs, a success rate calculated from those results must be labelled as based on those 20 runs. Do not present it as a lifetime repository metric.
+
+### Screen 2 — Workflow explorer
+
+Display runs in a searchable, filterable table.
+
+Recommended columns:
+
+| Column   | Display                                                |
+| -------- | ------------------------------------------------------ |
+| Workflow | Workflow name                                          |
+| Run      | Run number or ID                                       |
+| Branch   | Branch name                                            |
+| Commit   | Short commit SHA                                       |
+| Status   | Success, failure, cancelled, timed out or running      |
+| Trigger  | Push, pull request or other event                      |
+| Duration | Time between available start and completion timestamps |
+| Action   | Inspect / Analyze                                      |
+
+Requirements:
+
+* Pagination.
+* Search or filtering by branch and conclusion.
+* Loading skeletons.
+* Clear empty states.
+* Retry option on transient API failure.
+* Direct link to the GitHub workflow run.
+
+### Screen 3 — Failure analysis detail
+
+Arrange the page in this order:
+
+1. Workflow identity and GitHub run link.
+2. Failed job name and final status.
+3. Diagnosis title and short explanation.
+4. Failure category and match strength.
+5. Sanitized evidence snippets with line numbers.
+6. Recommended troubleshooting steps.
+7. Other matched signals, if applicable.
+8. Analysis timestamp and whether any log content was truncated.
+9. Button to re-analyze the current run.
+
+Re-analysis must fetch fresh data instead of using an expired log-download URL.
+
+### Screen 4 — Analysis history
+
+Display previous analyses with:
+
+* Repository and run ID.
+* Job name.
+* Failure category.
+* Match strength.
+* Analysis timestamp.
+* Link to details.
+* Link to the original GitHub run.
+
+Include a clear state when there is no analysis history.
+
+### Screen 5 — About and methodology
+
+This screen should explain:
+
+* What DeployPulse does.
+* Supported failure categories.
+* How rule-based diagnostics work.
+* What “match strength” means.
+* Current public-repository-only limitation.
+* Data retention and log-redaction behavior.
+* Known limitations and diagnostic caveats.
+
+### Interface quality requirements
+
+Use responsive layouts, accessible contrast, keyboard-friendly controls, useful tooltips for technical metrics and clear status labels. Raw log snippets must be rendered as text, not injected HTML.
+
+The frontend should have shared components for status badges, summary cards, loading states, error messages, tables and empty states. This avoids implementing the same interaction differently on different pages.
+
+---
+
+## 8. Final source-code structure
+
+Use a monorepo with two application folders, test fixtures, deployment configuration and documentation.
+
+Additional configuration can be added as implementation requires. Do not create dozens of empty files on day one; add each module as its milestone begins.
+
+---
+
+## 9. GitHub repository and development workflow
+
+We will treat GitHub as an active part of the project, not merely a place to upload its finished source code.
+
+### Repository setup
+
+Create the repository named `DeployPulse`. Configure:
+
+* Default branch: `main`.
+* A short project description and topic tags.
+* `README.md`, `.gitignore`, `.editorconfig` and a license you are permitted to use.
+* Issue labels for `feature`, `bug`, `testing`, `security`, `documentation` and `deployment`.
+* A project board with Backlog, Ready, In Progress, Review and Done columns.
+* A pull request template.
+* A clear commit convention, such as `feat:`, `fix:`, `test:`, `docs:` and `ci:`.
+
+Use a working branch for each substantial feature, such as `feat/github-integration` or `feat/failure-classifier`. Merge changes through pull requests when practical.
+
+Even as a solo developer, small pull requests provide a useful record of design decisions, test results and change history.
+
+### Definition of Done for each feature
+
+A feature is not complete simply because it works once on your laptop. It must have:
+
+1. Implemented behavior.
+2. Input validation and expected error handling.
+3. Appropriate automated tests.
+4. Code committed to GitHub.
+5. Updated documentation if the behavior or configuration changed.
+6. A passing validation workflow.
+7. A working result that can be demonstrated.
+
+---
+
+## 10. DevOps engineering plan
+
+The DevOps portion is a major project deliverable, so it needs its own acceptance criteria.
+
+### 10.1 Continuous integration
+
+Create a workflow named `DeployPulse CI`.
+
+Trigger it on pushes and pull requests against the main development branch.
+
+The workflow should execute:
+
+1. Checkout repository.
+2. Set up a supported Node.js LTS release, pinned consistently with `.nvmrc`.
+3. Install frontend and backend dependencies using lockfiles.
+4. Check formatting and run linting.
+5. Execute frontend unit tests.
+6. Execute backend unit and integration tests.
+7. Compile TypeScript and create the production frontend build.
+8. Build the Docker image.
+9. Publish an appropriate pass/fail result to the pull request.
+
+Use appropriate job timeouts, a concurrency policy to prevent redundant work, and least-privilege permissions. For validation jobs, `contents: read` is a suitable starting point; grant additional permissions only when the workflow actually requires them. GitHub documents these workflow permissions and execution controls in its official workflow syntax reference. ([docs.github.com][3])
+
+**CI acceptance criterion:** A change with a broken test or failed build cannot pass the validation workflow.
+
+### 10.2 Continuous delivery
+
+After CI succeeds on the main branch:
+
+1. Build the production Docker image.
+2. Assign a traceable image tag or commit SHA.
+3. Publish the image to GitHub Container Registry or use the chosen host's supported deployment method.
+4. Deploy the tested application.
+5. Run a post-deployment health check.
+6. Record the deployed version and build status.
+7. Fail the workflow visibly if the deployment check does not pass.
+
+Use GitHub repository or environment secrets for deployment credentials. Never store them in source code, workflow output, `README.md` or frontend environment variables.
+
+The `deploy.yml` implementation depends on the selected hosting method. That provider-specific work should be completed after the container image and local health checks are working.
+
+### 10.3 Security automation
+
+Configure a separate security workflow for dependency checks and source scanning, using suitable tools such as npm audit, CodeQL or Trivy.
+
+The minimum objective is to:
+
+* Detect known dependency vulnerabilities.
+* Detect exposed credentials or secrets.
+* Identify relevant source-code security findings.
+* Report failures in GitHub.
+* Provide a documented process for triaging findings.
+
+Do not add scanners merely for a screenshot. Choose tools that can be run reliably, explain what they detect, and record any accepted exceptions.
+
+### 10.4 Docker and local orchestration
+
+The production container should:
+
+* Use a multi-stage build.
+* Install only the necessary runtime dependencies in the final image.
+* Run as a non-root user.
+* Expose the configured application port.
+* Serve the built frontend from the Express server.
+* Set database storage through environment configuration.
+* Include a health check.
+* Use `.dockerignore` to exclude `.git`, local databases, `node_modules`, logs, temporary files and secrets.
+
+The Compose configuration should define the application service, port mapping, health check, environment and a persistent volume for SQLite.
+
+**Local acceptance criterion:** A fresh checkout can be built and started through the documented Docker Compose commands without depending on files that exist only on your personal machine.
+
+---
+
+## 11. Security and reliability requirements
+
+These are non-negotiable aspects of the design.
+
+### GitHub API handling
+
+* Use the GitHub API for a fixed upstream host. Do not accept arbitrary URLs from users.
+* Validate all route parameters and workflow IDs.
+* Handle GitHub HTTP 403 and 429 responses and rate-limit headers correctly.
+* Handle inaccessible repositories, empty workflow histories and missing log data.
+* Use short timeouts and bounded retries for retryable requests.
+* Do not cache temporary log-download URLs.
+* Display useful error messages without returning upstream stack traces.
+
+### Secret and log handling
+
+Build a dedicated redaction layer for token-shaped values, bearer headers, private-key blocks and common cloud credentials. Treat all incoming logs as untrusted data.
+
+Redaction is an additional safeguard, not a guarantee that every possible secret pattern will be recognized. Therefore, the preferred policy is to avoid retaining raw logs altogether.
+
+The initial analyzer must not execute commands contained in logs, modify repositories or automatically deploy suggested fixes.
+
+### Backend security
+
+Implement:
+
+* Request schema validation.
+* Request size limits.
+* Rate limiting on expensive analysis endpoints.
+* Security headers.
+* Restricted CORS when cross-origin access is enabled.
+* Parameterized database queries.
+* A centralized error handler.
+* Structured logging without secrets.
+* A supported dependency update process.
+* A privacy and limitations statement.
+
+### Authentication roadmap
+
+The MVP supports public repositories and requires no user token. This substantially reduces setup and credential risk.
+
+For a future private-repository release, use a GitHub App or another proper user-authorized integration with narrow permissions. GitHub generally recommends GitHub Apps over OAuth Apps for integrations requiring fine-grained permissions and better control over repository access. ([docs.github.com][4], [docs.github.com][5])
+
+Do not add private-repository support by placing a broadly privileged personal access token in the frontend or sharing an unrestricted server token among public users.
+
+---
+
+# 12. Exact 10-day implementation schedule
+
+Planning assumption: approximately 5–6 focused hours per day, or 50–60 hours overall. Actual time will depend on debugging, your experience and deployment configuration.
+
+Each work block below is designed to be roughly 45–60 minutes. Finish the stated check before moving on; if a block runs longer, defer a lower-priority enhancement rather than skipping validation.
+
+## Day 1 — Foundation and scope freeze
+
+(H1)
+
+**Finalize specifications**
+
+Write the problem statement, objectives, supported failure categories, MVP exclusions and acceptance criteria. Freeze public-repository-only support.
+
+(H2)
+
+**Create the GitHub repository**
+
+Initialize `DeployPulse`, create `main`, add README, `.gitignore`, labels, initial issues and the project board.
+
+(H3)
+
+**Prepare the development environment**
+
+Install or verify Git, a supported Node.js LTS release, npm and Docker. Pin the Node version and document setup.
+
+(H4)
+
+**Scaffold the frontend**
+
+Create React + Vite + TypeScript, add the routing structure and establish formatting and linting.
+
+(H5)
+
+**Scaffold the backend**
+
+Create the Express application, TypeScript build, health endpoint, request validation and centralized error handler.
+
+(H6)
+
+**Verify and commit**
+
+Confirm frontend and backend start locally, call `/api/health`, and push the foundational implementation.
+
+---
+
+**Day 1 completion gate:** Both applications start, the backend health endpoint works, repository setup is complete, and the README contains the finalized scope.
+
+## Day 2 — GitHub REST API integration
+
+(H1)
+
+Implement owner/repository validation and the GitHub API client with consistent headers and request timeouts.
+
+(H2)
+
+Implement repository metadata retrieval and normalize the GitHub response to the application's internal schema.
+
+(H3)
+
+Implement workflow-run listing, pagination and conclusion filtering.
+
+(H4)
+
+Implement job listing for a selected workflow run and normalize step and job statuses.
+
+(H5)
+
+Handle GitHub rate limits, invalid repositories, missing permissions, upstream errors and empty responses.
+
+(H6)
+
+Test API methods against a real public repository and mocked responses. Commit the integration layer.
+
+---
+
+**Day 2 completion gate:** Given a valid public repository, the backend can list runs and jobs. Common API failures produce predictable, safe responses.
+
+## Day 3 — Workflow explorer UI
+
+(H1)
+
+Create shared design tokens, typography, colors, layout and the navigation shell.
+
+(H2)
+
+Implement the repository search form, validation messages and loading state.
+
+(H3)
+
+Implement the overview cards using actual values from the selected repository and run sample.
+
+(H4)
+
+Implement the workflow table with status badges, branch, commit, event, duration and run links.
+
+(H5)
+
+Add branch/conclusion filters, pagination, empty states and error handling.
+
+(H6)
+
+Make the explorer responsive and verify the complete flow from repository entry to run selection.
+
+---
+
+**Day 3 completion gate:** The user can enter a public repository, view real workflow data, filter runs and select a run to inspect.
+
+## Day 4 — Job-log retrieval and preprocessing
+
+(H1)
+
+Implement selection of eligible failed jobs from the selected run.
+
+(H2)
+
+Implement job-log retrieval, following GitHub's temporary redirect correctly.
+
+(H3)
+
+Implement bounded log handling and truncation metadata.
+
+(H4)
+
+Implement normalizing and redaction functions with fixtures containing representative sensitive patterns.
+
+(H5)
+
+Implement the analysis API's orchestration skeleton and response schema.
+
+(H6)
+
+Test missing logs, empty jobs, large logs, redaction and API errors. Verify raw logs are not persisted.
+
+---
+
+**Day 4 completion gate:** The system can retrieve and safely preprocess the logs for a failed public workflow job.
+
+## Day 5 — Failure classification engine
+
+(H1)
+
+Define rule interfaces, categories, specificity and match-strength definitions.
+
+(H2)
+
+Implement dependency, test and build/compilation rules.
+
+(H3)
+
+Implement Docker, configuration and permission rules.
+
+(H4)
+
+Implement network, timeout, resource-limit and unknown fallback categories.
+
+(H5)
+
+Add evidence extraction, line references, recommendations and ambiguity handling.
+
+(H6)
+
+Build fixture-based tests for each category and validate classification, match strength and evidence redaction.
+
+---
+
+**Day 5 completion gate:** Known fixture logs return the expected categories and recommendations; unknown logs return a safe fallback.
+
+## Day 6 — Persistence and analysis UI
+
+(H1)
+
+Implement SQLite initialization, schema creation, indexes and database configuration.
+
+(H2)
+
+Implement insert/update behavior and stable identifiers for analysis records.
+
+(H3)
+
+Complete the end-to-end analyze-run API, saving sanitized results.
+
+(H4)
+
+Build the failure detail page showing the category, explanation, evidence snippets and remediation guidance.
+
+(H5)
+
+Build analysis history and link history rows to diagnosis pages and original GitHub runs.
+
+(H6)
+
+Test persistence across backend restarts, duplicate analysis handling and the full user journey.
+
+---
+
+**Day 6 completion gate:** A failed workflow can be analyzed and its sanitized diagnosis survives application restarts.
+
+## Day 7 — Tests and functional hardening
+
+(H1)
+
+Write frontend tests for repository entry, workflow filtering, loading states and empty states.
+
+(H2)
+
+Write backend tests for validation, routes, database operations and standard errors.
+
+(H3)
+
+Test the classifier against multiple log fixtures per supported category, plus negative cases.
+
+(H4)
+
+Test API failures including rate limits, inaccessible repositories, timed-out requests and missing logs.
+
+(H5)
+
+Test request bounds, secret redaction, malformed IDs, database failures and repeated analysis requests.
+
+(H6)
+
+Run all tests, linting and builds. Fix defects before adding deployment complexity.
+
+---
+
+**Day 7 completion gate:** Tests verify expected behavior and important failure paths; no known critical defect blocks the demo.
+
+## Day 8 — Docker and continuous integration
+
+(H1)
+
+Create the multi-stage production Dockerfile and `.dockerignore`.
+
+(H2)
+
+Create Docker Compose configuration, the application health check and persistent database volume.
+
+(H3)
+
+Build the container and verify that frontend assets and backend routes both work inside it.
+
+(H4)
+
+Write the GitHub Actions CI workflow for lint, tests, builds and Docker image validation.
+
+(H5)
+
+Set least-privilege workflow permissions, timeouts, concurrency and protected deployment conditions.
+
+(H6)
+
+Open a test pull request and intentionally test a CI failure before restoring a passing pipeline.
+
+---
+
+**Day 8 completion gate:** Docker runs the complete application; GitHub Actions validates proposed changes automatically.
+
+## Day 9 — Deployment and security review
+
+(H1)
+
+Select a Docker-capable host after checking current pricing, runtime support and persistent-storage requirements.
+
+(H2)
+
+Configure the application service, port, production environment and database storage.
+
+(H3)
+
+Deploy the container and test the public application URL and health endpoint.
+
+(H4)
+
+Add the host-specific deployment workflow or protected deployment hook, using repository/environment secrets.
+
+(H5)
+
+Configure dependency/security scanning, inspect findings and fix or document legitimate exceptions.
+
+(H6)
+
+Verify HTTPS, health checks, deployment failure behavior, persistence and absence of credentials in logs.
+
+---
+
+**Day 9 completion gate:** The chosen deployment is accessible, health checks pass and the release process does not expose secrets.
+
+## Day 10 — Final validation and submission package
+
+(H1)
+
+Run through the entire public-repository-to-diagnosis path using a successful and a failed workflow.
+
+(H2)
+
+Complete the README with project overview, features, architecture, prerequisites and exact setup instructions.
+
+(H3)
+
+Complete API, analyzer, testing, security and deployment documentation.
+
+(H4)
+
+Capture genuine screenshots of the running application, diagnosis, GitHub Actions and Docker validation.
+
+(H5)
+
+Prepare the project presentation, architecture diagram, results and honest limitations for the viva.
+
+(H6)
+
+Perform a clean-clone test, check the branch and commits, verify the deployed version and tag the release.
+
+---
+
+**Day 10 completion gate:** Another person can understand, build, test and demonstrate the project using the repository documentation.
+
+---
+
+## 13. Testing strategy and measurable acceptance criteria
+
+A high-quality submission needs evidence that the implementation works. Establish the expected results before testing, then capture the actual outcome.
+
+### Functional testing
+
+The following scenarios must be tested:
+
+| Test case                              | Expected behavior                                         |
+| -------------------------------------- | --------------------------------------------------------- |
+| Valid public repository                | Metadata and workflow list load                           |
+| Invalid repository                     | Clear, safe error message                                 |
+| Repository has no workflow runs        | Appropriate empty state                                   |
+| Successful workflow                    | Correct status displayed                                  |
+| Failed workflow                        | User can select and analyze the run                       |
+| Failed job with recognizable error     | Expected category and evidence shown                      |
+| Unknown error                          | Fallback explanation, no crash                            |
+| Job logs unavailable                   | Useful error with retry guidance                          |
+| Log exceeds processing limit           | Bounded processing and truncation warning                 |
+| Re-analyze an existing run             | Fresh log retrieval and controlled database update        |
+| Backend restarts                       | Saved history remains available                           |
+| GitHub rate limit reached              | Clear message and retry guidance                          |
+| Suspected secret in a fixture          | Redacted before storage/display                           |
+| CI test fails                          | Validation workflow fails                                 |
+| Container starts without configuration | Safe diagnostic or startup failure, not silent corruption |
+| Application is deployed                | Health check returns success                              |
+
+### Proposed quality targets
+
+These are project acceptance targets, not measured results.
+
+* At least 30 meaningful automated tests across unit and integration suites.
+* All implemented classifier categories represented by positive fixtures.
+* Negative fixtures included to expose overly broad matching.
+* No unhandled failure in the primary demonstration path.
+* Frontend production build completes successfully.
+* Backend tests and lint checks pass in a clean checkout.
+* Docker image builds and application health checks pass.
+* Sanitized analyses persist across restarts when the chosen deployment storage supports persistence.
+* No raw logs or credentials stored in the analysis database.
+* All features documented in the README actually work.
+
+For classifier evaluation, keep a test fixture set with expected categories. Report the number of correctly classified fixtures and any failures. Do not claim production-grade accuracy from a small collection of examples. A larger labelled log dataset would be needed for a meaningful general accuracy claim.
+
+### Demonstration test
+
+Prepare a controlled workflow that contains a deliberate, predictable failure, such as a test assertion failure. Trigger the workflow, wait for its result, inspect the logs through DeployPulse, and confirm that the dashboard extracts the failure evidence.
+
+Then correct the test, run the pipeline again, and demonstrate the difference between a failed run and a successful run.
+
+Do not use a live production system or deliberately break another person's repository for the demonstration.
+
+---
+
+## 14. Deployment and release strategy
+
+Deployment is not merely “put the frontend on Vercel.” The backend must be accessible to the frontend, the SQLite database must persist, and the application must operate as one tested release.
+
+### Recommended initial strategy
+
+1. Build the React frontend into static assets.
+2. Copy those assets into the production backend image.
+3. Serve the API and frontend from one Node.js/Express service.
+4. Mount persistent storage at the configured database path.
+5. Expose a health endpoint for the host's health check.
+6. Use GitHub Actions to validate code and prepare a release.
+7. Deploy only after tests and image-build checks succeed.
+8. Run a post-deployment smoke test.
+
+This avoids the need for separate frontend and backend services, separate CORS configuration and a complicated deployment topology in the MVP.
+
+### Deployment risks to validate early
+
+* Does the hosting environment support Docker images?
+* Can SQLite write to a persistent volume?
+* Can the host use the required Node.js runtime?
+* Does the platform's current plan support a continuously available application?
+* Can deployment be triggered only after validation succeeds?
+* Is the deployed service accessible over HTTPS?
+* Does a new deployment preserve the database?
+
+Hosting plans and free-tier availability can change, so verify the provider before finalizing the production deployment plan. Do not assume that a serverless frontend host is also suitable for a persistent Express service with SQLite.
+
+### Release acceptance checklist
+
+* [ ] Successful production image build.
+* [ ] Production health check passes.
+* [ ] Frontend and API work at the deployed URL.
+* [ ] GitHub API rate-limit errors are handled.
+* [ ] Database location is persistent or its limitations are explicitly documented.
+* [ ] Secrets are not embedded in the image.
+* [ ] An automated deployment can be traced to a GitHub commit.
+* [ ] A failed release is visible in GitHub Actions.
+
+---
+
+## 15. Documentation and academic submission package
+
+The project should produce engineering evidence, not simply source code.
+
+Create the following documents during implementation rather than writing everything at the very end.
+
+**`README.md` — Project entry point**
+
+Abstract, problem statement, objectives, feature list, architecture summary, technology stack, prerequisites, setup instructions, environment configuration, testing, deployment and screenshots.
+
+**`docs/ARCHITECTURE.md`**
+
+Component architecture, sequence of operations, API boundaries, database schema and deployment diagram.
+
+**`docs/ANALYZER_METHODOLOGY.md`**
+
+Failure taxonomy, rule design, signal precedence, evidence extraction, match-strength definitions, test fixtures and known limitations.
+
+**`docs/SECURITY.md`**
+
+Public-repository scope, log redaction, secret-handling policy, input validation, permissions and security limitations.
+
+**`docs/TEST_PLAN.md` and `docs/DEPLOYMENT.md`**
+
+Test scenarios and results, build instructions, deployment configuration, health checks, environment variables and troubleshooting.
+
+### Project report outline
+
+For an academic report, use this structure unless your university provides a required template:
+
+1. Abstract
+2. Introduction and background
+3. Problem statement and motivation
+4. Objectives and scope
+5. Related work and existing approaches
+6. Proposed solution and architecture
+7. Technology stack and design decisions
+8. Implementation of GitHub integration
+9. Failure-analysis methodology
+10. CI/CD and containerization implementation
+11. Security and reliability considerations
+12. Testing methodology and results
+13. Demonstration and screenshots
+14. Limitations and future enhancements
+15. Conclusion
+16. References and appendices
+
+Use genuine test results and screenshots produced by the final application. Clearly distinguish completed work from future enhancements.
+
+---
+
+## 16. Risk register: what could derail the build
+
+| Risk                                     | Impact                                             | Mitigation                                                             |
+| ---------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------- |
+| GitHub API limits                        | Workflow retrieval becomes temporarily unavailable | Handle rate limits, paginate responsibly, reduce unnecessary calls     |
+| Log retrieval failure                    | Analyzer cannot diagnose the run                   | Explain the limitation, retry when safe and retain the GitHub run link |
+| Excessively broad rules                  | Incorrect root-cause classification                | Prefer specific patterns, add negative fixtures and expose evidence    |
+| Unredacted secrets                       | Sensitive log content could be retained            | Redact before persistence; do not store raw logs                       |
+| Complex private-repository authorization | Delays implementation                              | Keep private repositories outside the MVP                              |
+| Docker native dependency issues          | Container build fails                              | Validate the chosen runtime and database dependency early              |
+| Ephemeral database storage               | History disappears after deployment                | Choose persistent storage or explicitly use nonpersistent demo mode    |
+| Deployment integration problems          | Live demo delayed                                  | Complete local Docker and CI first; keep a working local demo          |
+| Scope creep                              | MVP remains unfinished                             | Complete each milestone before starting stretch features               |
+| Misleading accuracy claims               | Weak technical defense in viva                     | Report measured fixture results and explain limitations honestly       |
+
+### Scope-control rule
+
+Do not start advanced AI-generated explanations, GitHub App authorization, Kubernetes or automated code repairs while the basic workflow-to-diagnosis path remains incomplete.
+
+A smaller, tested and deployed application is more defensible than a larger application whose main function fails during the demonstration.
+
+---
+
+## 17. Optional advanced features after the MVP
+
+Once the core acceptance criteria are satisfied, enhancements can be ranked by value versus implementation effort.
+
+| Enhancement                                     | Value                                  | Priority                      |
+| ----------------------------------------------- | -------------------------------------- | ----------------------------- |
+| Detect repeated failure patterns                | Improves diagnostic usefulness         | High                          |
+| Historical category trend charts                | Strengthens analysis and reporting     | High                          |
+| Download a sanitized diagnosis as JSON          | Useful for debugging and viva demos    | Medium                        |
+| Automatically refresh new workflow results      | Makes the application more operational | Medium                        |
+| GitHub App integration for private repositories | Expands supported usage                | Medium–high, but more complex |
+| AI-assisted explanation of extracted evidence   | Adds natural-language reasoning        | Optional                      |
+| Safe automated rerun or remediation workflow    | Increases operational risk and scope   | Later                         |
+
+An AI enhancement should receive only redacted, size-limited evidence, treat log contents as untrusted input, and state when it cannot identify a reliable cause. It should not execute instructions from logs or automatically commit unreviewed fixes.
+
+---
+
+## 18. Final project acceptance checklist
+
+The project is complete when the following conditions are satisfied.
+
+## Release readiness
+
+### /
+
+## 19. The exact order in which we should begin
+
+Do not implement all components at once. Start with the foundation and proceed through the following sequence:
+
+1. **Freeze the specification:** Save the scope, architecture and acceptance criteria in the repository.
+2. **Create the repo and scaffold:** Set up the React frontend, Express backend, TypeScript, linting and health endpoint.
+3. **Prove the GitHub integration:** Fetch real public workflow runs and jobs before polishing the dashboard.
+4. **Build the diagnostic engine:** Use controlled log fixtures first, then connect it to retrieved failed-job logs.
+5. **Complete the end-to-end experience:** Analysis, sanitized history, error states and UI.
+6. **Harden and test:** Validate rules, edge cases, security and persistence.
+7. **Finish DevOps:** Docker, GitHub Actions, security scans and deployment automation.
+8. **Prepare the release:** Documentation, test evidence, demo workflow, report and presentation.
+
+The critical milestone is simple: before adding the advanced dashboard analytics, DeployPulse must successfully take a real failed GitHub Actions job from a public repository and produce a useful, evidence-backed diagnosis.
+
+**That end-to-end path is the foundation of the entire project.** Once it works, every other feature can be implemented and verified against it.
+
+[1]: https://docs.github.com/en/rest/actions/workflow-runs "REST API endpoints for workflow runs - GitHub Docs"
+[2]: https://docs.github.com/en/rest/actions/workflow-jobs "REST API endpoints for workflow jobs - GitHub Docs"
+[3]: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax "Workflow syntax for GitHub Actions - GitHub Docs"
+[4]: https://docs.github.com/en/apps/oauth-apps/building-oauth-apps "Building OAuth apps - GitHub Docs"
+[5]: https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/best-practices-for-creating-an-oauth-app "Best practices for creating an OAuth app - GitHub Docs"

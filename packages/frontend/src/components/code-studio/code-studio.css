@@ -1,0 +1,1073 @@
+/* ==============================================================================
+   DEPLOYPULSE — CODE STUDIO
+   Professional 4-Panel IDE Workspace Stylesheet
+   Designed for DeployPulse Light Editorial Canvas & Design Language
+   ============================================================================== */
+
+/* Layout Container Constraints */
+.app-workspace-content.has-code-studio {
+  height: calc(100vh - 110px);
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.code-studio-motion-wrapper {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ==============================================================================
+   Code Studio Master Layout
+   ============================================================================== */
+.cs-workspace-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background: var(--bg-surface, #FFFFFF);
+  border: 1px solid var(--border-muted, #D5DEEC);
+  border-radius: var(--radius-xl, 20px);
+  box-shadow: 0 8px 30px rgba(30, 50, 100, 0.05);
+  overflow: hidden;
+  position: relative;
+  font-family: var(--font-sans, 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif);
+  color: var(--text-primary, #0F172A);
+}
+
+/* ==============================================================================
+   1. Top Workspace Toolbar
+   ============================================================================== */
+.cs-top-toolbar {
+  height: 44px;
+  padding: 0 16px;
+  background: #F8FAFD;
+  border-bottom: 1px solid var(--border-muted, #D5DEEC);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.cs-toolbar-left,
+.cs-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cs-toolbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--text-primary, #0F172A);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+.cs-brand-icon-box {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-xs, 5px);
+  background: rgba(49, 94, 251, 0.10);
+  border: 1px solid rgba(49, 94, 251, 0.20);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary, #315EFB);
+}
+
+.cs-repo-crumb-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-secondary, #475569);
+  padding-left: 8px;
+  border-left: 1px solid var(--border-muted, #D5DEEC);
+}
+
+.cs-crumb-repo {
+  font-weight: 600;
+  color: var(--text-primary, #0F172A);
+}
+
+.cs-crumb-branch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs, 5px);
+  background: #F3E8FF;
+  border: 1px solid #E9D5FF;
+  color: #7E22CE;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cs-crumb-sha {
+  font-size: 11px;
+  color: var(--text-muted, #94A3B8);
+  background: var(--bg-primary, #F4F7FC);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs, 5px);
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.18));
+}
+
+.cs-staged-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: rgba(49, 94, 251, 0.08);
+  border: 1px solid rgba(49, 94, 251, 0.22);
+  color: var(--accent-primary, #315EFB);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cs-clean-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted, #94A3B8);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.cs-trust-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--status-success-bg, #F0FDF4);
+  border: 1px solid var(--status-success-border, #BBF7D0);
+  color: var(--status-success-text, #15803D);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: help;
+}
+
+/* ==============================================================================
+   2. Main Workspace Body (3 Columns)
+   ============================================================================== */
+.cs-main-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+/* ==============================================================================
+   3. Left Panel — Repository Explorer
+   ============================================================================== */
+.cs-explorer-panel {
+  width: 270px;
+  min-width: 240px;
+  max-width: 320px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: #FAFBFD;
+  border-right: 1px solid var(--border-muted, #D5DEEC);
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+
+.cs-explorer-header {
+  padding: 12px 14px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-muted, #D5DEEC);
+  background: #FFFFFF;
+}
+
+.cs-explorer-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cs-explorer-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary, #475569);
+}
+
+.cs-icon-btn {
+  padding: 4px;
+  border-radius: var(--radius-xs, 5px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary, #475569);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.cs-icon-btn:hover {
+  background: var(--bg-soft, #F1F5FC);
+  border-color: var(--border-subtle, rgba(148, 163, 184, 0.2));
+  color: var(--accent-primary, #315EFB);
+}
+
+/* Repo Dropdown */
+.cs-repo-selector-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--bg-surface, #FFFFFF);
+  border: 1px solid var(--border-muted, #D5DEEC);
+  border-radius: var(--radius-sm, 8px);
+  font-size: 12px;
+  color: var(--text-primary, #0F172A);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: all 0.15s ease;
+}
+
+.cs-repo-selector-btn:hover {
+  border-color: var(--accent-primary, #315EFB);
+  background: var(--bg-hover, #F8FAFD);
+}
+
+.cs-repo-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-muted, #D5DEEC);
+  border-radius: var(--radius-md, 12px);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  max-height: 280px;
+  overflow: hidden;
+}
+
+.cs-repo-dropdown-search {
+  padding: 8px;
+  border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.18));
+  background: #F8FAFD;
+}
+
+.cs-input-styled {
+  width: 100%;
+  padding: 6px 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-muted, #D5DEEC);
+  border-radius: var(--radius-xs, 5px);
+  font-size: 12px;
+  color: var(--text-primary, #0F172A);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.cs-input-styled:focus {
+  border-color: var(--accent-primary, #315EFB);
+  box-shadow: 0 0 0 2px rgba(49, 94, 251, 0.12);
+}
+
+.cs-repo-dropdown-list {
+  overflow-y: auto;
+  flex: 1;
+  padding: 4px;
+}
+
+.cs-repo-dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs, 5px);
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.12s ease;
+}
+
+.cs-repo-dropdown-item:hover {
+  background: var(--bg-soft, #F1F5FC);
+}
+
+.cs-repo-dropdown-item.active {
+  background: var(--accent-light, #EAF0FF);
+  color: var(--accent-primary, #315EFB);
+  font-weight: 600;
+}
+
+/* Branch Selector & Search */
+.cs-branch-control-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  background: #F8FAFD;
+  border: 1px solid var(--border-muted, #D5DEEC);
+  border-radius: var(--radius-xs, 5px);
+  font-size: 11px;
+}
+
+.cs-select-styled {
+  width: 100%;
+  background: transparent;
+  border: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary, #0F172A);
+  outline: none;
+  cursor: pointer;
+}
+
+.cs-search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cs-search-icon {
+  position: absolute;
+  left: 9px;
+  color: var(--text-muted, #94A3B8);
+  pointer-events: none;
+}
+
+.cs-search-input {
+  width: 100%;
+  padding: 5px 8px 5px 28px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-muted, #D5DEEC);
+  border-radius: var(--radius-xs, 5px);
+  font-size: 11px;
+  color: var(--text-primary, #0F172A);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.cs-search-input:focus {
+  border-color: var(--accent-primary, #315EFB);
+}
+
+/* Explorer Tree Body */
+.cs-tree-scroll-container {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px 4px;
+}
+
+.cs-tree-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  margin: 1px 0;
+  border-radius: var(--radius-xs, 5px);
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text-secondary, #475569);
+  transition: background 0.12s ease, color 0.12s ease;
+  white-space: nowrap;
+}
+
+.cs-tree-item:hover {
+  background: var(--bg-soft, #F1F5FC);
+  color: var(--text-primary, #0F172A);
+}
+
+.cs-tree-item.active {
+  background: var(--accent-light, #EAF0FF);
+  color: var(--accent-primary, #315EFB);
+  font-weight: 600;
+}
+
+.cs-tree-item.modified .cs-tree-label {
+  color: #0284C7;
+  font-weight: 600;
+}
+
+.cs-tree-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cs-tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+.cs-modified-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-primary, #315EFB);
+  flex-shrink: 0;
+}
+
+.cs-explorer-footer {
+  padding: 8px 12px;
+  border-top: 1px solid var(--border-muted, #D5DEEC);
+  background: #FFFFFF;
+  font-size: 11px;
+  color: var(--text-muted, #94A3B8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ==============================================================================
+   4. Center Panel — Monaco Editor Workspace
+   ============================================================================== */
+.cs-editor-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Multi-Tab Strip */
+.cs-tabs-strip {
+  height: 38px;
+  background: #F8FAFD;
+  border-bottom: 1px solid var(--border-muted, #D5DEEC);
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.cs-tabs-strip::-webkit-scrollbar {
+  height: 3px;
+}
+
+.cs-tab-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  padding: 0 14px;
+  border-right: 1px solid var(--border-muted, #D5DEEC);
+  background: #F8FAFD;
+  font-size: 12px;
+  color: var(--text-secondary, #475569);
+  cursor: pointer;
+  position: relative;
+  transition: all 0.12s ease;
+  white-space: nowrap;
+}
+
+.cs-tab-item:hover {
+  background: #FFFFFF;
+  color: var(--text-primary, #0F172A);
+}
+
+.cs-tab-item.active {
+  background: #FFFFFF;
+  color: var(--accent-primary, #315EFB);
+  font-weight: 600;
+  border-bottom: 2px solid var(--accent-primary, #315EFB);
+}
+
+.cs-tab-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: var(--radius-xs, 5px);
+  border: none;
+  background: transparent;
+  color: var(--text-muted, #94A3B8);
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.cs-tab-close-btn:hover {
+  background: rgba(220, 38, 38, 0.1);
+  color: #DC2626;
+}
+
+/* Editor Toolbar (Breadcrumbs & Actions) */
+.cs-editor-subtoolbar {
+  height: 36px;
+  padding: 0 14px;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.18));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.cs-editor-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--text-muted, #94A3B8);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-breadcrumb-active {
+  color: var(--text-primary, #0F172A);
+  font-weight: 600;
+}
+
+.cs-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-btn-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs, 5px);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid var(--border-muted, #D5DEEC);
+  background: #FFFFFF;
+  color: var(--text-secondary, #475569);
+}
+
+.cs-btn-action:hover {
+  background: var(--bg-soft, #F1F5FC);
+  color: var(--text-primary, #0F172A);
+}
+
+.cs-btn-action.primary {
+  background: var(--accent-primary, #315EFB);
+  border-color: var(--accent-primary, #315EFB);
+  color: #FFFFFF;
+}
+
+.cs-btn-action.primary:hover {
+  background: var(--accent-hover, #2148E0);
+}
+
+.cs-btn-action.save-dirty {
+  background: #0284C7;
+  border-color: #0284C7;
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+}
+
+/* Monaco Canvas Container */
+.cs-monaco-container {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+  background: #FFFFFF;
+}
+
+/* Empty State */
+.cs-editor-empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+  color: var(--text-secondary, #475569);
+  background: #FAFBFD;
+}
+
+.cs-empty-icon-card {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-xl, 20px);
+  background: #FFFFFF;
+  border: 1px solid var(--border-muted, #D5DEEC);
+  box-shadow: 0 10px 25px rgba(30, 50, 100, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary, #315EFB);
+  margin-bottom: 16px;
+}
+
+.cs-empty-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary, #0F172A);
+  margin-bottom: 6px;
+}
+
+.cs-empty-desc {
+  font-size: 13px;
+  color: var(--text-secondary, #475569);
+  max-width: 420px;
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.cs-empty-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-muted, #94A3B8);
+}
+
+/* ==============================================================================
+   5. Right Panel — AI Assistant (Qwen 3B)
+   ============================================================================== */
+.cs-assistant-panel {
+  width: 340px;
+  min-width: 300px;
+  max-width: 390px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: #FAFBFD;
+  border-left: 1px solid var(--border-muted, #D5DEEC);
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+
+.cs-assistant-header {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-muted, #D5DEEC);
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cs-assistant-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-assistant-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm, 8px);
+  background: rgba(49, 94, 251, 0.1);
+  border: 1px solid rgba(49, 94, 251, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary, #315EFB);
+}
+
+.cs-assistant-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary, #0F172A);
+}
+
+.cs-assistant-sub {
+  font-size: 10px;
+  color: var(--text-muted, #94A3B8);
+}
+
+.cs-assistant-status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--status-success-bg, #F0FDF4);
+  border: 1px solid var(--status-success-border, #BBF7D0);
+  color: var(--status-success-text, #15803D);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.cs-assistant-context-bar {
+  padding: 6px 14px;
+  background: #F1F5FC;
+  border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.18));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.cs-context-path {
+  font-family: var(--font-mono, monospace);
+  color: var(--accent-primary, #315EFB);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+
+/* Quick Action Buttons */
+.cs-quick-actions-bar {
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--border-muted, #D5DEEC);
+}
+
+.cs-quick-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius-xs, 5px);
+  background: #F8FAFD;
+  border: 1px solid var(--border-muted, #D5DEEC);
+  color: var(--text-secondary, #475569);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cs-quick-action-btn:hover:not(:disabled) {
+  background: var(--accent-light, #EAF0FF);
+  border-color: rgba(49, 94, 251, 0.3);
+  color: var(--accent-primary, #315EFB);
+}
+
+.cs-quick-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Assistant Chat Area */
+.cs-chat-scroll-container {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cs-chat-bubble {
+  padding: 10px 12px;
+  border-radius: var(--radius-md, 12px);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cs-chat-bubble.user {
+  background: var(--accent-primary, #315EFB);
+  color: #FFFFFF;
+  align-self: flex-end;
+  max-width: 85%;
+  border-bottom-right-radius: 4px;
+}
+
+.cs-chat-bubble.assistant {
+  background: #FFFFFF;
+  color: var(--text-primary, #0F172A);
+  border: 1px solid var(--border-muted, #D5DEEC);
+  box-shadow: 0 2px 8px rgba(30, 50, 100, 0.04);
+  align-self: flex-start;
+  width: 100%;
+}
+
+.cs-chat-bubble-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 10px;
+  color: var(--text-muted, #94A3B8);
+}
+
+.cs-chat-content-text {
+  font-family: var(--font-sans, sans-serif);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Assistant Input Bar */
+.cs-assistant-input-form {
+  padding: 10px 12px;
+  background: #FFFFFF;
+  border-top: 1px solid var(--border-muted, #D5DEEC);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cs-chat-input {
+  flex: 1;
+  padding: 7px 10px;
+  background: #F8FAFD;
+  border: 1px solid var(--border-muted, #D5DEEC);
+  border-radius: var(--radius-sm, 8px);
+  font-size: 12px;
+  color: var(--text-primary, #0F172A);
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.cs-chat-input:focus {
+  background: #FFFFFF;
+  border-color: var(--accent-primary, #315EFB);
+  box-shadow: 0 0 0 2px rgba(49, 94, 251, 0.12);
+}
+
+.cs-chat-send-btn {
+  padding: 7px 12px;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--accent-primary, #315EFB);
+  border: 1px solid var(--accent-primary, #315EFB);
+  color: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.cs-chat-send-btn:hover:not(:disabled) {
+  background: var(--accent-hover, #2148E0);
+}
+
+.cs-chat-send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ==============================================================================
+   6. Bottom Panel — Development Tools & Validation Lab
+   ============================================================================== */
+.cs-bottom-drawer {
+  background: #FFFFFF;
+  border-top: 1px solid var(--border-muted, #D5DEEC);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: height 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+  user-select: none;
+}
+
+.cs-drawer-tab-bar {
+  height: 38px;
+  padding: 0 12px;
+  background: #F8FAFD;
+  border-bottom: 1px solid var(--border-muted, #D5DEEC);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.cs-drawer-tabs-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cs-drawer-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-xs, 5px);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary, #475569);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.cs-drawer-tab-btn:hover {
+  background: var(--bg-soft, #F1F5FC);
+  color: var(--text-primary, #0F172A);
+}
+
+.cs-drawer-tab-btn.active {
+  background: #FFFFFF;
+  color: var(--accent-primary, #315EFB);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.cs-tab-count-badge {
+  padding: 1px 6px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(49, 94, 251, 0.12);
+  color: var(--accent-primary, #315EFB);
+}
+
+.cs-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px;
+  background: #FFFFFF;
+}
+
+/* Findings & Validation Tables */
+.cs-findings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.cs-findings-table th {
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted, #94A3B8);
+  border-bottom: 1px solid var(--border-muted, #D5DEEC);
+  background: #F8FAFD;
+}
+
+.cs-findings-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.15));
+  color: var(--text-secondary, #475569);
+}
+
+.cs-badge-severity {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs, 5px);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cs-badge-severity.high {
+  background: #FEE2E2;
+  color: #DC2626;
+}
+
+.cs-badge-severity.medium {
+  background: #FEF3C7;
+  color: #D97706;
+}
+
+.cs-badge-severity.low {
+  background: #DBEAFE;
+  color: #2563EB;
+}
+
+/* Gated Patch Card */
+.cs-patch-card {
+  border: 1px solid var(--border-muted, #D5DEEC);
+  border-radius: var(--radius-md, 12px);
+  padding: 12px;
+  margin-bottom: 10px;
+  background: #F8FAFD;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.cs-patch-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.cs-patch-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-btn-accept {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: var(--radius-xs, 5px);
+  background: #16A34A;
+  border: 1px solid #16A34A;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.cs-btn-accept:hover {
+  background: #15803D;
+}
+
+.cs-btn-reject {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: var(--radius-xs, 5px);
+  background: #FFFFFF;
+  border: 1px solid #DC2626;
+  color: #DC2626;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cs-btn-reject:hover {
+  background: #FEE2E2;
+}
+
+/* ==============================================================================
+   7. Responsive Layout Media Queries
+   ============================================================================== */
+@media (max-width: 1200px) {
+  .cs-assistant-panel {
+    width: 290px;
+  }
+}
+
+@media (max-width: 992px) {
+  .cs-assistant-panel {
+    display: none;
+  }
+}
+

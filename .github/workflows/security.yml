@@ -1,0 +1,104 @@
+name: DeployPulse Security Automation
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  schedule:
+    # Run automated weekly security scan on Mondays at 04:00 UTC
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  production-dependency-audit:
+    name: Production Dependency Vulnerability Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install Dependencies Reproducibly
+        run: npm ci
+
+      # Enforce zero vulnerabilities in runtime/production dependencies
+      - name: Audit Production Runtime Dependencies
+        run: npm audit --omit=dev
+
+      # Inspect devDependencies and document non-blocking test/tooling findings
+      - name: Audit Development Dependencies (Informational)
+        run: npm audit || true
+
+  security-regression-verification:
+    name: Security Regression & Data Isolation Suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Backend Security Regression Suite
+        run: npm run test --workspace=@deploypulse/backend -- src/test/security.regression.test.ts
+
+      - name: Verify Secret Non-Inclusion in Docker Build Context
+        run: |
+          ! git ls-files | grep -E '\.env$|\.sqlite$|\.pem$|\.key$'
+
+  container-vulnerability-scan:
+    name: Container Image & Filesystem Vulnerability Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Production Image for Scanning
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          load: true
+          tags: deploypulse:security-scan
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run Trivy Container Vulnerability Scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'deploypulse:security-scan'
+          format: 'table'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1'
+          ignore-unfixed: true
