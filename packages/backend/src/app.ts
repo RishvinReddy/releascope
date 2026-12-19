@@ -14,6 +14,7 @@ import { monitoringRouter } from './routes/monitoring.router.js';
 import { aiRouter } from './routes/ai.router.js';
 import { awsRouter } from './routes/aws.router.js';
 import { demoRouter } from './routes/demo.router.js';
+import { settingsRouter } from './routes/settings.router.js';
 import { codeStudioRouter } from './modules/code-studio/code-studio.router.js';
 
 export function createApp(customConfig?: Partial<AppConfig>): express.Application {
@@ -58,6 +59,7 @@ export function createApp(customConfig?: Partial<AppConfig>): express.Applicatio
   app.use('/api', aiRouter);
   app.use('/api', awsRouter);
   app.use('/api', demoRouter);
+  app.use('/api', settingsRouter);
   app.use('/api/code-studio', codeStudioRouter);
 
   // Serve static frontend files in production if dist directory exists

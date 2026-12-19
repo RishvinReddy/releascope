@@ -499,6 +499,19 @@ export const MIGRATIONS: Migration[] = [
         CREATE INDEX IF NOT EXISTS idx_code_patches_workspace ON code_generated_patches (workspace_id, review_status);
       `);
     }
+  },
+  {
+    version: 8,
+    name: '008_app_settings',
+    up: (db: Database.Database) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS app_settings (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+      `);
+    }
   }
 ];
 

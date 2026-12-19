@@ -1,51 +1,49 @@
 import React from 'react';
-import { ArrowRight, BookOpen, ShieldCheck } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import { useRouter } from '../../router/Router';
 
 export const LandingCta: React.FC = () => {
   const { navigate } = useRouter();
 
   return (
-    <section className="lp-cta-section" aria-label="Call to Action">
+    <section className="lp-section lp-section-ivory" aria-label="Call to Action">
       <div className="lp-container">
-        <div className="lp-glass-card lp-cta-card">
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 999, background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1d4ed8', fontSize: 12, fontWeight: 700, marginBottom: 20 }}>
-            <ShieldCheck size={14} />
-            <span>ENTERPRISE LOCAL AI DEPLOYMENT INTELLIGENCE</span>
-          </div>
-
-          <h2 className="lp-cta-headline">
-            Ready to Eliminate Deployment Blind Spots?
-          </h2>
-
-          <p className="lp-cta-desc">
-            Releascope runs locally on your workstation or private VPC. 
-            Connect your repositories, stream CI telemetry, and safeguard your releases with deterministic policy gates.
+        <motion.div
+          className="lp-card"
+          style={{ textAlign: 'center', padding: '56px 32px', maxWidth: 880, margin: '0 auto' }}
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.32, ease: 'easeOut' }}
+        >
+          <div className="lp-eyebrow">RELEASE ASSURANCE WORKSPACE</div>
+          <h2 className="lp-section-title">Better release decisions begin with better evidence.</h2>
+          <p className="lp-section-subtitle" style={{ maxWidth: 620, margin: '0 auto 30px' }}>
+            Bring your CI/CD diagnostics, code-change context and release assurance workflow into one engineering-focused workspace.
           </p>
-
-          <div className="lp-hero-ctas" style={{ marginBottom: 0 }}>
+          <div className="lp-hero-ctas">
             <button
               type="button"
               className="lp-btn-primary"
               onClick={() => navigate('/app')}
-              aria-label="Launch Releascope Console"
+              aria-label="Launch Releascope"
             >
-              <span>Launch Releascope Console</span>
-              <ArrowRight size={16} />
+              <span>Launch Releascope</span>
+              <ArrowRight size={15} aria-hidden="true" />
             </button>
-            <button
-              type="button"
+            <a
+              href="https://github.com/RishvinReddy/releascope"
+              target="_blank"
+              rel="noopener noreferrer"
               className="lp-btn-secondary"
-              onClick={() => navigate('/app/methodology')}
-              aria-label="Read Full Methodology"
             >
-              <BookOpen size={15} />
-              <span>Read Methodology</span>
-            </button>
+              <span>View Source on GitHub</span>
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
 };
-

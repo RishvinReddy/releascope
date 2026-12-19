@@ -160,14 +160,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab, isOpen
           <div className="sidebar-account-header">
             <span className="status-dot success" />
             <GithubIcon size={14} />
-            <span className="sidebar-info-title">YashwanthNavari</span>
+            <span className="sidebar-info-title">Release Assurance</span>
           </div>
           <p className="sidebar-info-text">
-            36 repositories · 30s poller · 47 rules
+            47 deterministic rules · SQLite WAL
           </p>
           <div className="sidebar-security-badge">
             <CheckCircle2 size={12} strokeWidth={2.5} />
-            <span>PAT Isolation Verified</span>
+            <span>Controlled Network Scope</span>
           </div>
         </div>
       </div>

@@ -1,174 +1,159 @@
 import React from 'react';
+import { motion } from 'framer-motion';
+import { ArrowRight, ExternalLink, ArrowUp, ShieldCheck } from 'lucide-react';
 import { useRouter } from '../../router/Router';
 
 export const LandingFooter: React.FC = () => {
   const { navigate } = useRouter();
 
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+  const handleRoute = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    navigate(path);
   };
 
   return (
     <footer className="lp-footer" role="contentinfo">
       <div className="lp-container">
-        <div className="lp-footer-grid">
-          {/* Brand Column */}
-          <div className="lp-footer-col">
-            <div
-              className="lp-brand-logo"
-              onClick={() => navigate('/')}
-              role="button"
-              tabIndex={0}
-              style={{ marginBottom: 14 }}
-              title="Releascope Home"
+        {/* Top System & Quick-Launch Strip */}
+        <motion.div
+          className="lp-footer-top-strip"
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.28, ease: 'easeOut' }}
+        >
+          <div className="lp-footer-telemetry">
+            <span className="lp-footer-dot" aria-hidden="true" />
+            <span>CORE: EXPRESS + SQLITE WAL</span>
+            <span>·</span>
+            <span>RULES: 47 DETERMINISTIC</span>
+            <span>·</span>
+            <span>AI: LOCAL OLLAMA</span>
+            <span>·</span>
+            <span>AWS S3: OPTIONAL (MOCK-TESTED)</span>
+          </div>
+
+          <div className="lp-footer-actions">
+            <button
+              type="button"
+              className="lp-btn-primary"
+              onClick={() => navigate('/app')}
             >
-              <div className="lp-logo-icon">
-                <img src="/logo-icon.png" alt="Releascope" className="lp-logo-img" />
-              </div>
-              <span className="lp-brand-text">Releascope</span>
-              <span className="lp-brand-pill">v13.1</span>
+              <span>Launch Releascope</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+            <a
+              href="https://github.com/RishvinReddy/releascope"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="lp-footer-btn-ghost"
+            >
+              <span>GitHub Repo</span>
+              <ExternalLink size={13} aria-hidden="true" />
+            </a>
+          </div>
+        </motion.div>
+
+        <div className="lp-footer-grid">
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+              <img src="/logo-icon.png" alt="" style={{ width: 28, height: 28, borderRadius: 6 }} aria-hidden="true" />
+              <strong className="lp-type-display" style={{ fontSize: 20, color: '#FFFFFF' }}>
+                Releascope
+              </strong>
+              <span className="lp-badge lp-badge-teal" style={{ fontSize: 10 }}>
+                <ShieldCheck size={11} aria-hidden="true" />
+                ASSURANCE
+              </span>
             </div>
-            <p style={{ maxWidth: 320, lineHeight: 1.6, color: 'var(--lp-text-muted)', fontSize: 13, margin: '0 0 16px 0' }}>
-              Deterministic CI failure correlation and directional code intelligence. Repository code analysis runs through a locally hosted Qwen model. GitHub connectivity is required for repository, commit and workflow data. No external cloud LLM provider is used for inference.
+            <p className="lp-type-body" style={{ fontSize: 15.5, color: '#9CA3AF', margin: '0 0 14px', maxWidth: 360 }}>
+              Software Delivery Intelligence &amp; Release Assurance. AI assists. Evidence validates. Engineers decide.
             </p>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, color: '#15803d', background: '#f0fdf4', padding: '4px 10px', borderRadius: 6, border: '1px solid #bbf7d0' }}>
-              <span>●</span> Local Telemetry Daemon Online
+            <div className="lp-mono" style={{ fontSize: 11.5, color: '#6B7280' }}>
+              Single-team / controlled network scope · MIT License
             </div>
           </div>
 
-          {/* Product Links */}
-          <div className="lp-footer-col">
-            <h5>Application</h5>
+          <div>
+            <h3 className="lp-footer-heading">Landing Sections</h3>
+            <ul className="lp-footer-links">
+              <li><a href="#features" className="lp-footer-link">Capabilities</a></li>
+              <li><a href="#how-it-works" className="lp-footer-link">7-Stage Workflow</a></li>
+              <li><a href="#ai-intelligence" className="lp-footer-link">Local AI Boundary</a></li>
+              <li><a href="#trust-safety" className="lp-footer-link">Trust &amp; Policy Gate</a></li>
+              <li><a href="#architecture" className="lp-footer-link">System Architecture</a></li>
+              <li><a href="#team" className="lp-footer-link">Team</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="lp-footer-heading">Workspace Routes</h3>
             <ul className="lp-footer-links">
               <li>
-                <span className="lp-footer-link" onClick={() => navigate('/app/overview')}>
-                  Deployment Overview
-                </span>
+                <a href="/app" className="lp-footer-link" onClick={(e) => handleRoute(e, '/app')}>
+                  Telemetry Overview
+                </a>
               </li>
               <li>
-                <span className="lp-footer-link" onClick={() => navigate('/app/monitoring')}>
-                  CI Telemetry Stream
-                </span>
+                <a href="/app/monitoring" className="lp-footer-link" onClick={(e) => handleRoute(e, '/app/monitoring')}>
+                  Continuous Monitor
+                </a>
               </li>
               <li>
-                <span className="lp-footer-link" onClick={() => navigate('/app/ai-intelligence')}>
-                  AI Intelligence & Gate
-                </span>
+                <a href="/app/code-studio" className="lp-footer-link" onClick={(e) => handleRoute(e, '/app/code-studio')}>
+                  Code Studio
+                </a>
               </li>
               <li>
-                <span className="lp-footer-link" onClick={() => navigate('/app/explorer')}>
-                  Audit Explorer
-                </span>
+                <a href="/app/history" className="lp-footer-link" onClick={(e) => handleRoute(e, '/app/history')}>
+                  Analysis History
+                </a>
               </li>
               <li>
-                <span className="lp-footer-link" onClick={() => navigate('/app/settings')}>
-                  Platform Settings
-                </span>
+                <a href="/app/settings" className="lp-footer-link" onClick={(e) => handleRoute(e, '/app/settings')}>
+                  Settings &amp; Demo
+                </a>
               </li>
             </ul>
           </div>
 
-          {/* Architecture Links */}
-          <div className="lp-footer-col">
-            <h5>Intelligence</h5>
-            <ul className="lp-footer-links">
-              <li>
-                <span className="lp-footer-link" onClick={() => navigate('/app/methodology')}>
-                  Review Methodology
-                </span>
-              </li>
-              <li>
-                <span className="lp-footer-link" onClick={() => scrollToSection('trust-safety')}>
-                  Deterministic Policy Gate
-                </span>
-              </li>
-              <li>
-                <span className="lp-footer-link" onClick={() => scrollToSection('how-it-works')}>
-                  Directional Diff Grounding
-                </span>
-              </li>
-              <li>
-                <span className="lp-footer-link" onClick={() => scrollToSection('ai-intelligence')}>
-                  Local Qwen Privacy
-                </span>
-              </li>
-              <li>
-                <span className="lp-footer-link" onClick={() => scrollToSection('architecture')}>
-                  Technical Architecture
-                </span>
-              </li>
-              <li>
-                <span className="lp-footer-link" onClick={() => scrollToSection('technical-specifications')}>
-                  Technical Specifications
-                </span>
-              </li>
-              <li>
-                <span className="lp-footer-link" onClick={() => scrollToSection('roadmap')}>
-                  Roadmap & Ledger
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          {/* External / Baseline Reference Links */}
-          <div className="lp-footer-col">
-            <h5>Ground Truth</h5>
+          <div>
+            <h3 className="lp-footer-heading">Repository &amp; Stack</h3>
             <ul className="lp-footer-links">
               <li>
                 <a
-                  className="lp-footer-link"
-                  href="https://github.com/YashwanthNavari/testingfile"
+                  href="https://github.com/RishvinReddy/releascope"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
+                  className="lp-footer-link"
                 >
-                  GitHub Repository ↗
+                  GitHub Repository <ExternalLink size={12} aria-hidden="true" />
                 </a>
               </li>
-              <li>
-                <a
-                  className="lp-footer-link"
-                  href="https://github.com/YashwanthNavari/testingfile/pull/1"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Controlled Draft PR #1 ↗
-                </a>
-              </li>
-              <li>
-                <a
-                  className="lp-footer-link"
-                  href="http://127.0.0.1:11434"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Local Ollama Daemon ↗
-                </a>
-              </li>
-              <li>
-                <span className="lp-footer-link" onClick={() => navigate('/404')}>
-                  404 Error Page
-                </span>
-              </li>
+              <li className="lp-footer-link">React 18.3 · TypeScript 5.7</li>
+              <li className="lp-footer-link">Express 4.21 · SQLite WAL</li>
+              <li className="lp-footer-link">Local Ollama · Qwen2.5-Coder</li>
+              <li className="lp-footer-link">Optional Amazon S3 (Mock-Tested)</li>
             </ul>
           </div>
         </div>
 
-        {/* Footer Bottom */}
         <div className="lp-footer-bottom">
-          <div style={{ fontSize: 12, color: 'var(--lp-text-muted)' }}>
-            © 2026 Releascope. All rights reserved. Deterministic safety invariants enforced.
-          </div>
-          <div style={{ fontSize: 12, color: '#94a3b8', display: 'flex', gap: 16 }}>
-            <span>Ollama: 127.0.0.1:11434</span>
-            <span>Rules: 47 Active</span>
-            <span>Local Qwen (No Cloud LLMs)</span>
+          <span>© 2026 Releascope (Build Bros · Winter Hacks 2026). Deterministic safety invariants enforced.</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <span>See the evidence. Ship with confidence.</span>
+            <button
+              type="button"
+              className="lp-footer-btn-ghost"
+              style={{ padding: '4px 10px', fontSize: 11 }}
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            >
+              <ArrowUp size={12} aria-hidden="true" />
+              <span>Top</span>
+            </button>
           </div>
         </div>
       </div>
     </footer>
   );
 };
-

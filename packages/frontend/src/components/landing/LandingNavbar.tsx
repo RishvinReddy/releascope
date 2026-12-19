@@ -1,11 +1,48 @@
-import React from 'react';
-import { ArrowRight, LayoutDashboard } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowRight, LayoutDashboard, Menu, X } from 'lucide-react';
 import { useRouter } from '../../router/Router';
+
+const NAV_SECTIONS = [
+  { id: 'features', label: 'Capabilities' },
+  { id: 'how-it-works', label: 'Workflow' },
+  { id: 'ai-intelligence', label: 'Local AI' },
+  { id: 'trust-safety', label: 'Trust' },
+  { id: 'architecture', label: 'Architecture' },
+  { id: 'team', label: 'Team' },
+  { id: 'technical-specifications', label: 'Specs' }
+];
 
 export const LandingNavbar: React.FC = () => {
   const { navigate } = useRouter();
+  const [activeSection, setActiveSection] = useState<string>('features');
+  const [mobileOpen, setMobileOpen] = useState<boolean>(false);
 
-  const scrollToSection = (id: string) => {
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const elements = NAV_SECTIONS
+      .map((s) => document.getElementById(s.id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((e) => e.isIntersecting);
+        if (visible?.target?.id) {
+          setActiveSection(visible.target.id);
+        }
+      },
+      { rootMargin: '-30% 0px -60% 0px', threshold: 0.05 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    setActiveSection(id);
+    setMobileOpen(false);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
@@ -15,58 +52,33 @@ export const LandingNavbar: React.FC = () => {
   return (
     <header className="lp-navbar" role="banner">
       <div className="lp-container lp-nav-content">
-        <div
-          className="lp-brand-logo"
+        <button
+          type="button"
+          className="lp-brand-btn"
           onClick={() => navigate('/')}
-          role="button"
-          tabIndex={0}
           title="Releascope Home"
           aria-label="Releascope Home"
         >
           <div className="lp-logo-icon">
-            <img src="/logo-icon.png" alt="Releascope" className="lp-logo-img" />
+            <img src="/logo-icon.png" alt="" className="lp-logo-img" aria-hidden="true" />
           </div>
           <span className="lp-brand-text">Releascope</span>
-          <span className="lp-brand-pill">INTELLIGENCE</span>
-        </div>
+          <span className="lp-brand-pill">ASSURANCE</span>
+        </button>
 
         <nav aria-label="Landing Page Navigation">
           <ul className="lp-nav-links">
-            <li>
-              <span className="lp-nav-link" onClick={() => scrollToSection('features')}>
-                Features
-              </span>
-            </li>
-            <li>
-              <span className="lp-nav-link" onClick={() => scrollToSection('how-it-works')}>
-                How It Works
-              </span>
-            </li>
-            <li>
-              <span className="lp-nav-link" onClick={() => scrollToSection('trust-safety')}>
-                Trust & Safety
-              </span>
-            </li>
-            <li>
-              <span className="lp-nav-link" onClick={() => scrollToSection('architecture')}>
-                Architecture
-              </span>
-            </li>
-            <li>
-              <span className="lp-nav-link" onClick={() => scrollToSection('technical-specifications')}>
-                Specs
-              </span>
-            </li>
-            <li>
-              <span className="lp-nav-link" onClick={() => scrollToSection('gallery')}>
-                Preview
-              </span>
-            </li>
-            <li>
-              <span className="lp-nav-link" onClick={() => scrollToSection('roadmap')}>
-                Roadmap
-              </span>
-            </li>
+            {NAV_SECTIONS.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  className={`lp-nav-link${activeSection === item.id ? ' active' : ''}`}
+                  onClick={(e) => handleAnchorClick(e, item.id)}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
 
@@ -75,15 +87,38 @@ export const LandingNavbar: React.FC = () => {
             type="button"
             className="lp-btn-primary"
             onClick={() => navigate('/app')}
-            aria-label="Open Releascope Dashboard"
+            aria-label="Explore Releascope"
           >
-            <LayoutDashboard size={15} />
-            <span>Open Dashboard</span>
-            <ArrowRight size={14} />
+            <LayoutDashboard size={15} aria-hidden="true" />
+            <span>Explore Releascope</span>
+            <ArrowRight size={14} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            className="lp-mobile-toggle"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            aria-controls="lp-mobile-nav-drawer"
+            onClick={() => setMobileOpen((prev) => !prev)}
+          >
+            {mobileOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
           </button>
         </div>
+      </div>
+
+      <div id="lp-mobile-nav-drawer" className={`lp-mobile-menu${mobileOpen ? ' open' : ''}`}>
+        {NAV_SECTIONS.map((item) => (
+          <a
+            key={item.id}
+            href={`#${item.id}`}
+            className={`lp-nav-link${activeSection === item.id ? ' active' : ''}`}
+            onClick={(e) => handleAnchorClick(e, item.id)}
+          >
+            {item.label}
+          </a>
+        ))}
       </div>
     </header>
   );
 };
-

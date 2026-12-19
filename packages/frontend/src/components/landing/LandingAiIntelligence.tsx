@@ -1,78 +1,63 @@
 import React from 'react';
-import { Cpu, CheckCircle2, ShieldAlert, Zap, Lock, Terminal } from 'lucide-react';
+import { Cpu, Shield, ArrowRight } from 'lucide-react';
 
 export const LandingAiIntelligence: React.FC = () => {
   return (
-    <section className="lp-section" id="ai-intelligence" aria-label="AI Intelligence Architecture">
+    <section id="ai-intelligence" className="lp-section lp-section-ivory" aria-label="AI Intelligence Architecture">
       <div className="lp-container">
-        <div className="lp-glass-card lp-ai-highlight-card">
-          {/* Left Column: Model Features & Capabilities */}
-          <div>
-            <div className="lp-section-pretitle">Local AI Architecture</div>
-            <h2 className="lp-section-title" style={{ textAlign: 'left', fontSize: 32 }}>
-              Local Qwen2.5-Coder: Fast, Grounded & Private Local Inference
-            </h2>
-            <p className="lp-section-desc" style={{ textAlign: 'left', marginBottom: 20 }}>
-              Repository code analysis runs through a locally hosted Qwen model. GitHub connectivity is required for repository, commit and workflow data. No external cloud LLM provider is used for inference.
-            </p>
+        <div className="lp-section-header">
+          <div className="lp-eyebrow">Local AI Investigation</div>
+          <h2 className="lp-section-title">AI Assists Investigation. Deterministic Analysis Establishes Evidence.</h2>
+          <p className="lp-section-subtitle">
+            Repository code and diff analysis runs through a locally hosted Qwen2.5-Coder model via Ollama—no external cloud LLM provider is used for inference.
+          </p>
+        </div>
 
-            <div className="lp-ai-features-list">
-              <div className="lp-ai-feature-row">
-                <CheckCircle2 size={18} className="lp-ai-feature-check" />
-                <span>
-                  <strong>Directional Diff Grounding:</strong> Model accurately distinguishes between removed code and newly introduced code.
-                </span>
-              </div>
-              <div className="lp-ai-feature-row">
-                <CheckCircle2 size={18} className="lp-ai-feature-check" />
-                <span>
-                  <strong>CI Failure Evidence Injection:</strong> Real GitHub Actions failure logs are structured into the prompt as verified ground truth.
-                </span>
-              </div>
-              <div className="lp-ai-feature-row">
-                <CheckCircle2 size={18} className="lp-ai-feature-check" />
-                <span>
-                  <strong>Strict JSON Schema Enforcement:</strong> Responses adhere to an exact typing contract for deterministic UI and policy processing.
-                </span>
-              </div>
-              <div className="lp-ai-feature-row">
-                <CheckCircle2 size={18} className="lp-ai-feature-check" />
-                <span>
-                  <strong>No Cloud LLM Providers:</strong> Repository code analysis runs locally on your machine via Ollama. No external cloud LLM provider is used for inference.
-                </span>
-              </div>
+        <div className="lp-grid-2">
+          <div className="lp-card">
+            <div className="lp-icon-box">
+              <Shield size={20} aria-hidden="true" />
             </div>
+            <h3 className="lp-card-title">Prompt Sanitization &amp; Directional Diff Grounding</h3>
+            <p className="lp-card-text" style={{ marginBottom: 14 }}>
+              Before any commit context reaches the model, the backend strips credentials, bounds diff size (100KB / 30 files), and tags deleted lines (<span className="lp-mono">-</span>) separately from added lines (<span className="lp-mono">+</span>) so the model cannot invert cause and effect.
+            </p>
+            <ul className="lp-spec-list">
+              <li className="lp-spec-item">
+                <span>1. Releascope Backend</span>
+                <span className="lp-mono" style={{ color: 'var(--lp-text-muted)' }}>Sanitizes logs &amp; diffs</span>
+              </li>
+              <li className="lp-spec-item">
+                <span>2. Bounded AI Queue</span>
+                <span className="lp-mono" style={{ color: 'var(--lp-text-muted)' }}>SQLite-backed, cap 50</span>
+              </li>
+              <li className="lp-spec-item">
+                <span>3. Local Ollama Daemon</span>
+                <span className="lp-mono" style={{ color: 'var(--lp-accent)' }}>127.0.0.1:11434</span>
+              </li>
+              <li className="lp-spec-item">
+                <span>4. Qwen2.5-Coder:3B</span>
+                <span className="lp-mono" style={{ color: 'var(--lp-success)' }}>Advisory JSON output</span>
+              </li>
+            </ul>
           </div>
 
-          {/* Right Column: Privacy & Safety Card */}
-          <div className="lp-ai-privacy-box">
-            <span className="lp-privacy-badge">
-              <Lock size={12} style={{ display: 'inline', marginRight: 4 }} />
-              PRIVATE LOCAL AI INFERENCE
-            </span>
-            <h3 style={{ fontSize: 20, fontWeight: 700, color: '#0f172a', margin: '0 0 12px 0' }}>
-              Why Cloud AI PR Bots Fail in Enterprise
-            </h3>
-            <p style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--lp-text-secondary)', margin: '0 0 18px 0' }}>
-              Repository code analysis runs through a locally hosted Qwen model. GitHub connectivity is required for repository, commit and workflow data. No external cloud LLM provider is used for inference.
+          <div className="lp-card">
+            <div className="lp-icon-box">
+              <Cpu size={20} aria-hidden="true" />
+            </div>
+            <h3 className="lp-card-title">Honest Network &amp; Fallback Boundaries</h3>
+            <p className="lp-card-text" style={{ marginBottom: 14 }}>
+              While LLM inference is strictly local to your Ollama daemon, Releascope is a connected delivery tool: GitHub repository/workflow polling and optional Amazon S3 archival communicate externally over HTTPS.
             </p>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: '#334155' }}>
-                <Zap size={16} style={{ color: '#0284c7' }} />
-                <span>Host: <code>http://127.0.0.1:11434</code> (Ollama)</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: '#334155' }}>
-                <Cpu size={16} style={{ color: '#4f46e5' }} />
-                <span>Model: <code>qwen2.5-coder:3b</code> (local runtime)</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: '#334155' }}>
-                <Terminal size={16} style={{ color: '#15803d' }} />
-                <span>Inference: <strong>Local Ollama (No external cloud LLM provider used)</strong></span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: '#334155' }}>
-                <ShieldAlert size={16} style={{ color: '#b45309' }} />
-                <span>Autonomy: <strong>Strictly Advisory (Human required to ship)</strong></span>
+            <div className="lp-consequence-box" style={{ marginBottom: 12 }}>
+              <strong>Graceful Degradation:</strong> If Ollama is offline or a model is unavailable, deterministic 47-rule diagnostics, log redaction, and Code Studio remain fully operational.
+            </div>
+            <div className="lp-consequence-box">
+              <strong>No Unchecked Authority:</strong> AI output is validated against Zod schemas and deterministic CI status; <span className="lp-mono">CHANGES_REQUESTED</span> overrides any optimistic AI summary.
+              <div style={{ marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--lp-accent)', fontWeight: 600 }}>
+                <span>Deterministic ground truth always takes precedence</span>
+                <ArrowRight size={13} aria-hidden="true" />
               </div>
             </div>
           </div>
@@ -81,4 +66,3 @@ export const LandingAiIntelligence: React.FC = () => {
     </section>
   );
 };
-

@@ -364,4 +364,118 @@ export async function seedWinterReliefDemo(): Promise<{
   });
 }
 
+export interface SettingsOverviewResponse {
+  checkedAt: string;
+  runtime: { version: string; nodeVersion: string; environment: string; uptimeSeconds: number };
+  database: { healthy: boolean; type: string; journalMode: string };
+  github: { tokenConfigured: boolean; configuredUsername: string | null };
+  monitoring: { running: boolean; pollIntervalSeconds: number; lastSyncAt: string | null; etagEnabled: boolean; monitoredReposCount: number };
+  ai: { enabled: boolean; runtimeAvailable: boolean; modelAvailable: boolean; modelName: string; baseUrl: string; queue: { pendingJobs: number; runningJobs: number; completedJobs: number; failedJobs: number } };
+  diagnostics: { registeredRulesCount: number };
+  storage: { awsConfigured: boolean; awsRegion: string; awsBucketConfigured: boolean; awsPrefix: string; awsArchivedCount: number; awsLastArchiveAt: string | null };
+}
+
+export interface MonitoringSettingsResponse {
+  running: boolean;
+  pollIntervalSeconds: number;
+  minPollIntervalSeconds: number;
+  maxPollIntervalSeconds: number;
+  etagConditionalRequests: boolean;
+  lastSyncAt: string | null;
+  monitoredReposCount: number;
+  totalReposCount: number;
+  tokenConfigured: boolean;
+}
+
+export interface DiagnosticRuleMetadata {
+  id: string;
+  category: string;
+  name: string;
+  description: string;
+  specificity: number;
+  matchStrength: string;
+  patternsCount: number;
+  active: boolean;
+  recommendations: string[];
+}
+
+export interface DiagnosticRulesRegistryResponse {
+  totalRules: number;
+  activeRules: number;
+  mutable: boolean;
+  byCategory: Record<string, number>;
+  rules: DiagnosticRuleMetadata[];
+}
+
+export interface SecuritySettingsResponse {
+  controls: Array<{ id: string; name: string; status: 'IMPLEMENTED' | 'NOT_IMPLEMENTED'; detail: string }>;
+  credentialsExposedToClient: boolean;
+}
+
+export interface NotificationSettingsResponse {
+  implemented: boolean;
+  channels: Array<{ id: string; label: string; status: string }>;
+  message: string;
+}
+
+export interface DataManagementResponse {
+  databaseHealthy: boolean;
+  storageType: string;
+  counts: {
+    analyses: number;
+    monitoredRepositories: number;
+    monitoredBranches: number;
+    aiCommitAnalyses: number;
+    codeWorkspaces: number;
+  };
+  exportSupported: boolean;
+  bulkClearSupported: boolean;
+}
+
+export interface DiagnosticsSummaryResponse {
+  generatedAt: string;
+  application: string;
+  version: string;
+  nodeVersion: string;
+  environment: string;
+  checks: Record<string, unknown>;
+  registeredRulesCount: number;
+}
+
+export async function fetchSettingsOverview(): Promise<SettingsOverviewResponse> {
+  return request<SettingsOverviewResponse>('/settings/overview');
+}
+
+export async function fetchMonitoringSettings(): Promise<MonitoringSettingsResponse> {
+  return request<MonitoringSettingsResponse>('/settings/monitoring');
+}
+
+export async function updateMonitoringSettings(pollIntervalSeconds: number): Promise<{ success: boolean; pollIntervalSeconds: number; updatedAt: string }> {
+  return request('/settings/monitoring', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pollIntervalSeconds })
+  });
+}
+
+export async function fetchDiagnosticRulesRegistry(): Promise<DiagnosticRulesRegistryResponse> {
+  return request<DiagnosticRulesRegistryResponse>('/settings/diagnostics/rules');
+}
+
+export async function fetchSecuritySettings(): Promise<SecuritySettingsResponse> {
+  return request<SecuritySettingsResponse>('/settings/security');
+}
+
+export async function fetchNotificationSettings(): Promise<NotificationSettingsResponse> {
+  return request<NotificationSettingsResponse>('/settings/notifications');
+}
+
+export async function fetchDataManagementSettings(): Promise<DataManagementResponse> {
+  return request<DataManagementResponse>('/settings/data');
+}
+
+export async function fetchDiagnosticsSummary(): Promise<DiagnosticsSummaryResponse> {
+  return request<DiagnosticsSummaryResponse>('/settings/diagnostics');
+}
+
 

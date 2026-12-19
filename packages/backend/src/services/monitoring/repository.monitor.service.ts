@@ -77,6 +77,7 @@ export class RepositoryMonitorService {
   private etagCache = new Map<string, string>();
   private branchEtagCache = new Map<number, string>();
   private rateLimitPausedUntil = 0;
+  private pollIntervalSeconds: number = config.githubPollIntervalSeconds;
   private readonly DISCOVERY_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
   constructor(
@@ -92,13 +93,25 @@ export class RepositoryMonitorService {
     }
   }
 
+  public getPollIntervalSeconds(): number {
+    return this.pollIntervalSeconds;
+  }
+
+  public setPollIntervalSeconds(seconds: number): void {
+    const clamped = Math.min(3600, Math.max(10, Math.round(seconds)));
+    this.pollIntervalSeconds = clamped;
+    if (this.isRunning) {
+      this.scheduleNextSync(clamped * 1000);
+    }
+  }
+
   /**
    * Start continuous background monitoring scheduler
    */
   public start(): void {
     if (this.isRunning) return;
     this.isRunning = true;
-    console.log(`[DeployPulse Monitoring] Starting all-repository continuous monitoring (interval: ${config.githubPollIntervalSeconds}s)...`);
+    console.log(`[DeployPulse Monitoring] Starting all-repository continuous monitoring (interval: ${this.pollIntervalSeconds}s)...`);
 
     // Perform initial synchronization immediately
     this.scheduleNextSync(100);
@@ -138,7 +151,7 @@ export class RepositoryMonitorService {
         console.error('[DeployPulse Monitoring] Unhandled error during monitoring cycle:', err);
       } finally {
         if (this.isRunning) {
-          const nextIntervalMs = Math.max(config.githubPollIntervalSeconds, 10) * 1000;
+          const nextIntervalMs = Math.max(this.pollIntervalSeconds, 10) * 1000;
           this.scheduleNextSync(nextIntervalMs);
         }
       }

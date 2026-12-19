@@ -73,10 +73,9 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="repo-pill-name">{selectedRepo}</span>
           </div>
         ) : (
-          <div className="current-repo-pill account-pill" title="Connected GitHub Account: YashwanthNavari">
+          <div className="current-repo-pill account-pill" title="Releascope Workspace">
             <GithubIcon size={14} />
-            <span className="repo-pill-name">YashwanthNavari</span>
-            <span className="repo-pill-tag">PAT Read-Only</span>
+            <span className="repo-pill-name">No repository selected</span>
           </div>
         )}
       </div>
