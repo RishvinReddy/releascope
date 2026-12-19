@@ -13,7 +13,8 @@ const NAV_SECTIONS = [
 ];
 
 export const LandingNavbar: React.FC = () => {
-  const { navigate } = useRouter();
+  const { path, navigate } = useRouter();
+  const isJournalRoute = path.split(/[?#]/)[0].replace(/\/+$/, '') === '/journal';
   const [activeSection, setActiveSection] = useState<string>('features');
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
 
@@ -46,7 +47,15 @@ export const LandingNavbar: React.FC = () => {
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate(`/#${id}`);
     }
+  };
+
+  const handleJournalClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    setMobileOpen(false);
+    navigate('/journal');
   };
 
   return (
@@ -72,13 +81,23 @@ export const LandingNavbar: React.FC = () => {
               <li key={item.id}>
                 <a
                   href={`#${item.id}`}
-                  className={`lp-nav-link${activeSection === item.id ? ' active' : ''}`}
+                  className={`lp-nav-link${!isJournalRoute && activeSection === item.id ? ' active' : ''}`}
                   onClick={(e) => handleAnchorClick(e, item.id)}
                 >
                   {item.label}
                 </a>
               </li>
             ))}
+            <li>
+              <a
+                href="/journal"
+                className={`lp-nav-link${isJournalRoute ? ' active' : ''}`}
+                aria-current={isJournalRoute ? 'page' : undefined}
+                onClick={handleJournalClick}
+              >
+                Journal
+              </a>
+            </li>
           </ul>
         </nav>
 
@@ -112,12 +131,20 @@ export const LandingNavbar: React.FC = () => {
           <a
             key={item.id}
             href={`#${item.id}`}
-            className={`lp-nav-link${activeSection === item.id ? ' active' : ''}`}
+            className={`lp-nav-link${!isJournalRoute && activeSection === item.id ? ' active' : ''}`}
             onClick={(e) => handleAnchorClick(e, item.id)}
           >
             {item.label}
           </a>
         ))}
+        <a
+          href="/journal"
+          className={`lp-nav-link${isJournalRoute ? ' active' : ''}`}
+          aria-current={isJournalRoute ? 'page' : undefined}
+          onClick={handleJournalClick}
+        >
+          Journal
+        </a>
       </div>
     </header>
   );

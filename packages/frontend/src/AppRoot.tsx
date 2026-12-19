@@ -3,6 +3,7 @@ import { Router, useRouter } from './router/Router';
 import { LandingPageView } from './components/landing/LandingPageView';
 import { NotFoundView } from './components/common/NotFoundView';
 import { TeamMemberProfilePage } from './pages/TeamMemberProfilePage';
+import { JournalPage } from './components/journal/JournalPage';
 import { getTeamMemberBySlug } from './data/teamMembers';
 import { App } from './App';
 
@@ -15,6 +16,11 @@ export const RouteSwitch: React.FC = () => {
   // Landing page route (and /team directory root)
   if (cleanPath === '/' || cleanPath === '/index.html' || cleanPath === '/team') {
     return <LandingPageView />;
+  }
+
+  // Releascope Journal & Publications route
+  if (cleanPath === '/journal') {
+    return <JournalPage />;
   }
 
   // Individual Build Bros team member profile routes (/team/:slug)

@@ -9,7 +9,8 @@ import {
   ShieldCheck,
   Settings,
   CheckCircle2,
-  Code2
+  Code2,
+  BookOpen
 } from 'lucide-react';
 import { GithubIcon } from '../common/Icons';
 import { useRouter } from '../../router/Router';
@@ -150,6 +151,25 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab, isOpen
                 </li>
               );
             })}
+          </ul>
+        </div>
+
+        {/* Editorial Publications Group */}
+        <div className="sidebar-group" style={{ marginTop: 14 }}>
+          <span className="sidebar-group-title">PUBLICATIONS</span>
+          <ul className="sidebar-nav-list">
+            <li className="sidebar-nav-item">
+              <button
+                type="button"
+                className="sidebar-nav-btn"
+                onClick={() => navigate('/journal')}
+              >
+                <span className="sidebar-nav-icon" aria-hidden="true">
+                  <BookOpen size={17} strokeWidth={2} />
+                </span>
+                <span className="sidebar-nav-label">Journal &amp; Publications</span>
+              </button>
+            </li>
           </ul>
         </div>
       </div>

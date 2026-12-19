@@ -114,6 +114,11 @@ export const LandingFooter: React.FC = () => {
                   Settings &amp; Demo
                 </a>
               </li>
+              <li>
+                <a href="/journal" className="lp-footer-link" onClick={(e) => handleRoute(e, '/journal')}>
+                  Journal &amp; Publications
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -128,6 +133,16 @@ export const LandingFooter: React.FC = () => {
                   className="lp-footer-link"
                 >
                   GitHub Repository <ExternalLink size={12} aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.linkedin.com/embed/feed/update/urn:li:share:7540142386279235585"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="lp-footer-link"
+                >
+                  Featured LinkedIn Post <ExternalLink size={12} aria-hidden="true" />
                 </a>
               </li>
               <li className="lp-footer-link">React 18.3 · TypeScript 5.7</li>

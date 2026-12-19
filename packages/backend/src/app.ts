@@ -31,7 +31,8 @@ export function createApp(customConfig?: Partial<AppConfig>): express.Applicatio
         fontSrc: ["'self'", 'https://fonts.gstatic.com', 'https://cdn.jsdelivr.net'],
         workerSrc: ["'self'", 'blob:'],
         imgSrc: ["'self'", 'data:', 'https://github.com', 'https://avatars.githubusercontent.com'],
-        connectSrc: ["'self'", 'https://cdn.jsdelivr.net']
+        connectSrc: ["'self'", 'https://cdn.jsdelivr.net'],
+        frameSrc: ["'self'", 'https://www.linkedin.com']
       }
     } : false
   }));
