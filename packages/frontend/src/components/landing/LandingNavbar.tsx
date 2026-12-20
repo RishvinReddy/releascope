@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, LayoutDashboard, Menu, X } from 'lucide-react';
+import { ArrowRight, LayoutDashboard, Menu, X, Snowflake } from 'lucide-react';
 import { useRouter } from '../../router/Router';
+import { IcicleDecoration } from './winter/WinterWonderlandKit';
 
 const NAV_SECTIONS = [
   { id: 'features', label: 'Capabilities' },
@@ -67,7 +68,7 @@ export const LandingNavbar: React.FC = () => {
   };
 
   return (
-    <header className="lp-navbar" role="banner">
+    <header className="lp-navbar lp-navbar-winter" role="banner">
       <div className="lp-container lp-nav-content">
         <button
           type="button"
@@ -80,7 +81,10 @@ export const LandingNavbar: React.FC = () => {
             <img src="/logo-icon.png" alt="" className="lp-logo-img" aria-hidden="true" />
           </div>
           <span className="lp-brand-text">Releascope</span>
-          <span className="lp-brand-pill">ASSURANCE</span>
+          <span className="lp-brand-pill lp-brand-pill-winter">
+            <Snowflake size={10} className="lp-nav-snowflake" aria-hidden="true" />
+            <span>WINTER EDITION</span>
+          </span>
         </button>
 
         <nav aria-label="Landing Page Navigation">
@@ -122,7 +126,7 @@ export const LandingNavbar: React.FC = () => {
         <div className="lp-nav-actions">
           <button
             type="button"
-            className="lp-btn-primary"
+            className="lp-btn-primary lp-ice-shimmer"
             onClick={() => navigate('/app')}
             aria-label="Explore Releascope"
           >
@@ -172,6 +176,7 @@ export const LandingNavbar: React.FC = () => {
           Journal
         </a>
       </div>
+      <IcicleDecoration className="lp-navbar-icicles" />
     </header>
   );
 };

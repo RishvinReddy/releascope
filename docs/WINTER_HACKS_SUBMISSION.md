@@ -13,7 +13,7 @@
 
 **Target Users:** Software engineers, DevOps/SRE leads, and release managers who need evidence-backed failure diagnosis and human-controlled release gates.
 
-**Solution:** Releascope (*See the evidence. Ship with confidence.*) monitors GitHub repositories and Actions workflows, normalizes and redacts credentials from CI logs, runs a 47-rule deterministic failure-diagnosis engine, optionally pairs it with locally hosted Ollama (`qwen2.5-coder:3b`) inference using directional diff grounding, provides a path-validated Code Studio with AST/JSON/YAML validation, enforces hard deterministic policy gates, and provides tamper-evident release-evidence archival using SHA-256 integrity hashes and Amazon S3 server-side encryption.
+**Solution:** Releascope (*See the evidence. Ship with confidence.*) monitors GitHub repositories and Actions workflows, normalizes and redacts credentials from CI logs, runs a 47-rule deterministic failure-diagnosis engine, optionally pairs it with locally hosted Ollama (`qwen3.5:9b`) inference using directional diff grounding, provides a path-validated Code Studio with AST/JSON/YAML validation, enforces hard deterministic policy gates, and provides tamper-evident release-evidence archival using SHA-256 integrity hashes and Amazon S3 server-side encryption.
 
 **Core Principle:** *AI assists. Evidence validates. Engineers decide.*
 
@@ -48,7 +48,7 @@ Releascope currently targets **single-team or controlled network deployments**. 
 
 ## 5. Verification Status
 
-- Local TypeScript type-checking (`npm run typecheck`), production build (`npm run build`), and **477 automated tests across 53 test files** (`npm test`) pass.
+- Local TypeScript type-checking (`npm run typecheck`), production build (`npm run build`), and **546 automated tests across 72 test files** (**432 backend tests / 47 files**, **114 frontend tests / 25 files**) pass.
 - Production dependency audit (`npm audit --omit=dev`) reports **0 vulnerabilities** (with `dompurify` updated to `3.5.1`).
 - Amazon S3 integration is unit- and API-tested using mocked AWS client boundaries; live AWS deployment is not verified.
 - Docker image construction is **BLOCKED** in the current environment (`docker` CLI/daemon not installed).

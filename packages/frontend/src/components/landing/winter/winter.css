@@ -783,3 +783,53 @@
     animation: none !important;
   }
 }
+
+
+/* ── Winter Edition Landing Navbar ── */
+.lp-navbar-winter {
+  background: rgba(248, 251, 255, 0.88) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #CFE3F7 !important;
+  box-shadow: 0 4px 18px -12px rgba(37, 99, 235, 0.22);
+}
+
+.lp-brand-pill-winter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #E6F2FB !important;
+  color: #1D4ED8 !important;
+  border: 1px solid #BAE6FD;
+}
+
+@keyframes lp-nav-spin {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(18deg); }
+}
+
+.lp-nav-snowflake {
+  animation: lp-nav-spin 6s ease-in-out infinite;
+}
+
+.lp-navbar-winter .lp-nav-link:hover,
+.lp-navbar-winter .lp-nav-link.active {
+  background: rgba(230, 242, 251, 0.9);
+  color: #1D4ED8;
+}
+
+.lp-navbar-icicles {
+  position: absolute;
+  left: 0;
+  bottom: -10px;
+  width: 100%;
+  height: 11px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-nav-snowflake {
+    animation: none !important;
+  }
+}
