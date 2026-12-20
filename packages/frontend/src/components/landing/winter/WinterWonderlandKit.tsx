@@ -229,3 +229,39 @@ export const SnowmanFamily: React.FC<{ className?: string }> = ({ className = ''
     <SnowmanCharacter variant="mini" interactive={false} />
   </div>
 );
+
+
+export const SnowmanEngineer: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg viewBox="0 0 130 145" className={`lp-snowman-svg lp-snowman-engineer ${className}`} aria-hidden="true">
+    <ellipse cx="65" cy="134" rx="38" ry="6" fill="#BFDBFE" opacity="0.55" />
+    <circle cx="65" cy="103" r="28" fill="#FFFFFF" stroke="#93C5FD" strokeWidth="2" />
+    <circle cx="65" cy="66" r="20" fill="#FFFFFF" stroke="#93C5FD" strokeWidth="2" />
+    <circle cx="65" cy="36" r="14" fill="#FFFFFF" stroke="#93C5FD" strokeWidth="2" />
+
+    {/* Engineer Glasses */}
+    <rect x="52" y="32" width="10" height="7" rx="2" fill="#E0F2FE" stroke="#172033" strokeWidth="1.6" />
+    <rect x="68" y="32" width="10" height="7" rx="2" fill="#E0F2FE" stroke="#172033" strokeWidth="1.6" />
+    <line x1="62" y1="35" x2="68" y2="35" stroke="#172033" strokeWidth="1.5" />
+    <polygon points="65,39 74,41 65,43" fill="#F97316" />
+
+    {/* Beanie */}
+    <path d="M51,30 C51,18 79,18 79,30 Z" fill="#183B5B" />
+    <rect x="49" y="28" width="32" height="5" rx="2" fill="#2563EB" />
+
+    {/* Teal Scarf */}
+    <rect x="50" y="48" width="30" height="6" rx="3" fill="#0F9F8A" />
+    <path d="M70,53 L78,72 L70,73 L65,53 Z" fill="#0F9F8A" />
+
+    {/* Tiny Laptop */}
+    <rect x="46" y="70" width="38" height="22" rx="3" fill="#172033" stroke="#7DD3FC" strokeWidth="1.5" />
+    <line x1="52" y1="77" x2="72" y2="77" stroke="#7DD3FC" strokeWidth="2" strokeLinecap="round" />
+    <line x1="52" y1="83" x2="66" y2="83" stroke="#0F9F8A" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
+
+export const AuroraSky: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <div className={`lp-aurora-sky ${className}`} aria-hidden="true">
+    <div className="lp-aurora-ribbon lp-aurora-ribbon-1" />
+    <div className="lp-aurora-ribbon lp-aurora-ribbon-2" />
+  </div>
+);

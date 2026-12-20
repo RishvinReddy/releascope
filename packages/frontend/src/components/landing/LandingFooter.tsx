@@ -4,6 +4,7 @@ import { ArrowRight, ExternalLink, ArrowUp, ShieldCheck } from 'lucide-react';
 import { useRouter } from '../../router/Router';
 import { IcicleDecoration } from './winter/WinterWonderlandKit';
 import { WinterPineClusterSvg } from './winter/WinterSceneElements';
+import { WinterVillageSilhouette } from './winter/WinterArchitecture';
 
 export const LandingFooter: React.FC = () => {
   const { navigate } = useRouter();
@@ -17,7 +18,7 @@ export const LandingFooter: React.FC = () => {
     <footer className="lp-footer" role="contentinfo" style={{ position: 'relative', overflow: 'hidden' }}>
       <IcicleDecoration className="lp-footer-icicles" />
       <div className="lp-footer-pines-bg" aria-hidden="true">
-        <WinterPineClusterSvg />
+        <WinterVillageSilhouette className="lp-footer-village" />
         <WinterPineClusterSvg />
       </div>
       <div className="lp-container" style={{ position: 'relative', zIndex: 2 }}>

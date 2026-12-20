@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { LandingNavbar } from '../landing/LandingNavbar';
 import { LandingFooter } from '../landing/LandingFooter';
 import { JournalHero } from './JournalHero';
@@ -7,11 +7,24 @@ import { PublicationFilters } from './PublicationFilters';
 import { PublicationFeed } from './PublicationFeed';
 import { EngineeringStories } from './EngineeringStories';
 import { PUBLICATIONS, type PublicationCategory } from './journal.data';
+import { applyRouteSeo } from '../../seo/seoUtils';
 import '../landing/landing.css';
 import './journal.css';
 
 export const JournalPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<PublicationCategory>('All Publications');
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    applyRouteSeo({
+      title: 'Journal & Publications — Releascope',
+      description:
+        'Engineering updates, architecture notes, and release announcements from the Build Bros team building Releascope.',
+      path: '/journal',
+      ogType: 'article',
+      keywords: ['Releascope journal', 'software delivery engineering', 'Build Bros', 'Winter Hacks 2026']
+    });
+  }, []);
 
   const featuredPublication = PUBLICATIONS.find((p) => p.featured) || PUBLICATIONS[0];
 

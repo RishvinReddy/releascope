@@ -833,3 +833,183 @@
     animation: none !important;
   }
 }
+
+
+/* ── Extreme Arctic Winter Experience Additions ── */
+.lp-animal-svg {
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.lp-penguin-svg {
+  width: 56px;
+  height: auto;
+  animation: lp-penguin-slide 4.8s ease-in-out infinite;
+}
+
+.lp-fox-svg {
+  width: 82px;
+  height: auto;
+  animation: lp-fox-step 6s ease-in-out infinite;
+}
+
+.lp-bird-svg {
+  position: absolute;
+  width: 34px;
+  height: auto;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.lp-horizon-bird-1 {
+  top: 22px;
+  left: 18%;
+  animation: lp-bird-glide 9s ease-in-out infinite;
+}
+
+.lp-horizon-bird-2 {
+  top: 38px;
+  right: 22%;
+  animation: lp-bird-glide 11s ease-in-out infinite reverse;
+}
+
+@keyframes lp-penguin-slide {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(3deg); }
+}
+
+@keyframes lp-fox-step {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(6px); }
+}
+
+@keyframes lp-bird-glide {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(16px, -6px); }
+}
+
+.lp-station-svg {
+  width: 150px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.lp-village-svg {
+  width: 280px;
+  height: auto;
+}
+
+/* Aurora Sky */
+.lp-aurora-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.lp-aurora-ribbon {
+  position: absolute;
+  width: 130%;
+  height: 220px;
+  left: -15%;
+  border-radius: 50%;
+  filter: blur(42px);
+  opacity: 0.28;
+}
+
+.lp-aurora-ribbon-1 {
+  top: -60px;
+  background: linear-gradient(90deg, transparent, #7DD3FC, #6EE7B7, transparent);
+  animation: lp-aurora-drift 14s ease-in-out infinite alternate;
+}
+
+.lp-aurora-ribbon-2 {
+  bottom: -80px;
+  background: linear-gradient(90deg, transparent, #93C5FD, #C4B5FD, transparent);
+  animation: lp-aurora-drift 18s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes lp-aurora-drift {
+  0% { transform: translateX(-4%) scaleY(1); }
+  100% { transform: translateX(4%) scaleY(1.12); }
+}
+
+/* Weather Intensity Controller */
+.lp-weather-float {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 45;
+}
+
+.lp-weather-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(248, 251, 255, 0.92);
+  border: 1px solid #CFE3F7;
+  box-shadow: 0 8px 22px -10px rgba(23, 32, 51, 0.22);
+}
+
+.lp-weather-label {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #526077;
+  padding: 0 4px;
+}
+
+.lp-weather-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: transparent;
+  color: #172033;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.lp-weather-btn.active {
+  background: #2563EB;
+  color: #FFFFFF;
+}
+
+.lp-weather-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lp-snow-calm .lp-page-snow-layer {
+  opacity: 0.45;
+}
+
+.lp-snow-blizzard .lp-page-snow-layer {
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  .lp-fox-svg,
+  .lp-penguin-svg,
+  .lp-bird-svg,
+  .lp-station-svg,
+  .lp-weather-float {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-penguin-svg,
+  .lp-fox-svg,
+  .lp-bird-svg,
+  .lp-aurora-ribbon-1,
+  .lp-aurora-ribbon-2 {
+    animation: none !important;
+  }
+}

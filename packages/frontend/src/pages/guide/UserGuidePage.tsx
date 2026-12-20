@@ -34,6 +34,8 @@ import {
   ArticleMetadata,
   RelatedArticles
 } from '../../components/documentation/DocComponents';
+import { applyRouteSeo } from '../../seo/seoUtils';
+import { buildTechArticleStructuredData, getCanonicalUrl } from '../../seo/structuredData';
 import '../../components/landing/landing.css';
 import './guide.css';
 
@@ -70,13 +72,38 @@ export const UserGuidePage: React.FC<UserGuidePageProps> = ({ slug }) => {
     window.scrollTo(0, 0);
     setReadProgress(0);
     if (activeArticle) {
-      document.title = `${activeArticle.title} — Releascope Documentation`;
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) {
-        metaDesc.setAttribute('content', activeArticle.summary);
-      }
+      const path = `/guide/${activeArticle.slug}`;
+      applyRouteSeo({
+        title: `${activeArticle.title} — Releascope Documentation`,
+        description: activeArticle.summary,
+        path,
+        ogType: 'article',
+        keywords: activeArticle.keywords,
+        jsonLd: buildTechArticleStructuredData({
+          title: activeArticle.title,
+          description: activeArticle.summary,
+          canonicalUrl: getCanonicalUrl(path),
+          dateModified: activeArticle.lastReviewed,
+          breadcrumbs: [
+            { name: 'Releascope', item: getCanonicalUrl('/') },
+            { name: 'Documentation', item: getCanonicalUrl('/guide') },
+            { name: activeArticle.title, item: getCanonicalUrl(path) }
+          ]
+        })
+      });
     } else {
-      document.title = 'Releascope Documentation Centre — User & Developer Guide';
+      applyRouteSeo({
+        title: 'Releascope Documentation Centre — User & Developer Guide',
+        description:
+          '22-chapter User & Developer Documentation for Releascope: GitHub integration, 47-rule CI diagnostics, Code Studio, Local AI Model Hub, API reference, and security boundaries.',
+        path: '/guide',
+        keywords: [
+          'Releascope documentation',
+          'CI/CD user guide',
+          'Ollama model management guide',
+          'Releascope API reference'
+        ]
+      });
     }
   }, [activeArticle]);
 

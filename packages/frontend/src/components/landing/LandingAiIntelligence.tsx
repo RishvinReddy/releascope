@@ -1,10 +1,17 @@
 import React from 'react';
 import { Cpu, Shield, ArrowRight } from 'lucide-react';
+import { AuroraSky } from './winter/WinterWonderlandKit';
 
 export const LandingAiIntelligence: React.FC = () => {
   return (
-    <section id="ai-intelligence" className="lp-section lp-section-ivory" aria-label="AI Intelligence Architecture">
-      <div className="lp-container">
+    <section
+      id="ai-intelligence"
+      className="lp-section lp-section-ivory"
+      aria-label="AI Intelligence Architecture"
+      style={{ position: 'relative', overflow: 'hidden' }}
+    >
+      <AuroraSky />
+      <div className="lp-container" style={{ position: 'relative', zIndex: 2 }}>
         <div className="lp-section-header">
           <div className="lp-eyebrow">Local AI Investigation</div>
           <h2 className="lp-section-title">AI Assists Investigation. Deterministic Analysis Establishes Evidence.</h2>

@@ -27,6 +27,7 @@ import { SettingsCenter } from './components/settings/SettingsCenter';
 import { DiagnosticRulesPage } from './components/diagnostics/DiagnosticRulesPage';
 import { CodeStudioPage } from './pages/CodeStudioPage';
 import { useRouter } from './router/Router';
+import { applyRouteSeo } from './seo/seoUtils';
 
 export const App: React.FC = () => {
   const { path, navigate } = useRouter();
@@ -36,6 +37,12 @@ export const App: React.FC = () => {
   // Synchronize activeTab whenever router path changes (including back/forward history)
   useEffect(() => {
     setActiveTab(getTabFromPath(path));
+    applyRouteSeo({
+      title: 'Releascope Console — Software Delivery Intelligence',
+      description: 'Releascope application workspace for CI/CD monitoring, diagnostics, Code Studio, and local AI investigation.',
+      path,
+      robots: 'noindex, nofollow'
+    });
   }, [path]);
 
   const handleSelectTab = (tab: NavTab) => {

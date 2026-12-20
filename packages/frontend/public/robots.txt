@@ -6,3 +6,5 @@ Allow: /journal
 Allow: /team/
 Disallow: /app/
 Disallow: /api/
+
+Sitemap: https://frontend-git-main-rishvin-reddys-projects.vercel.app/sitemap.xml

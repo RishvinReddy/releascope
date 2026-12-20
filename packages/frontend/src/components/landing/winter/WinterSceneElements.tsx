@@ -3,10 +3,13 @@ import { Snowflake, ShieldCheck, ThermometerSnowflake, Cpu, ArrowRight } from 'l
 import { useRouter } from '../../../router/Router';
 import {
   SnowmanCharacter,
+  SnowmanEngineer,
   SnowyMountainRange,
   InteractiveSnowGlobe,
   IceCrystalAccent
 } from './WinterWonderlandKit';
+import { PenguinCharacter, ArcticFox, SnowBird } from './WinterAnimals';
+import { ArcticResearchStation } from './WinterArchitecture';
 import './winter.css';
 
 export const WinterSnowmanSvg: React.FC<{ className?: string }> = ({ className = '' }) => (
@@ -76,14 +79,18 @@ export const WinterPineClusterSvg: React.FC<{ className?: string }> = ({ classNa
 export const WinterHorizonBand: React.FC = () => (
   <div className="lp-winter-horizon">
     <SnowyMountainRange />
+    <SnowBird className="lp-horizon-bird-1" />
+    <SnowBird className="lp-horizon-bird-2" />
     <div className="lp-winter-horizon-inner">
       <WinterPineClusterSvg className="lp-horizon-pines-left" />
+      <ArcticFox className="lp-horizon-fox" />
       <InteractiveSnowGlobe />
       <SnowmanCharacter
         variant="waving"
         caption="0°C Boundary Gate · Evidence Verified"
         className="lp-horizon-snowman"
       />
+      <PenguinCharacter className="lp-horizon-penguin" />
       <WinterPineClusterSvg className="lp-horizon-pines-right" />
     </div>
   </div>
@@ -110,7 +117,10 @@ export const WinterShowcaseBand: React.FC = () => {
                 Explore Releascope&apos;s controlled Winter Relief Dispatch scenario, local Ollama model management, and encrypted GitHub Token Vault.
               </p>
             </div>
-            <WinterSnowmanSvg className="lp-showcase-snowman" />
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
+              <ArcticResearchStation className="lp-showcase-station" />
+              <SnowmanEngineer className="lp-showcase-snowman" />
+            </div>
           </div>
 
           <div className="lp-winter-mini-grid">

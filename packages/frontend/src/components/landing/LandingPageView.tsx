@@ -22,24 +22,52 @@ import { WinterPageSnow } from './winter/WinterAtmosphere';
 import { WinterSectionDivider } from './winter/WinterSectionDivider';
 import { FrostReveal } from './winter/FrostReveal';
 import { WinterShowcaseBand } from './winter/WinterSceneElements';
+import { SnowfallIntensityController } from './winter/WinterWeatherControl';
+import { useWinterMotion } from './winter/hooks/useWinterMotion';
+import type { SnowfallIntensity } from './winter/config/winterTokens';
+import { applyRouteSeo } from '../../seo/seoUtils';
+import { getKeywordsForCluster } from '../../seo/keywords';
+import { buildLandingStructuredData, getCanonicalUrl } from '../../seo/structuredData';
 
 export const LandingPageView: React.FC = () => {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
   const [showTop, setShowTop] = useState(false);
+  const [snowIntensity, setSnowIntensity] = useState<SnowfallIntensity>('gentle');
+  const { reducedMotion } = useWinterMotion();
 
   useEffect(() => {
     // Scroll to top upon landing view mount
     window.scrollTo(0, 0);
+    applyRouteSeo({
+      title: 'Releascope — See the evidence. Ship with confidence.',
+      description:
+        'Explainable CI/CD deployment failure diagnostics, directional code intelligence, GitHub Actions monitoring, and local Ollama AI investigation.',
+      path: '/',
+      keywords: getKeywordsForCluster([
+        'brand-and-core',
+        'github-cicd',
+        'deterministic-diagnostics',
+        'local-ai-devops'
+      ]),
+      jsonLd: buildLandingStructuredData(getCanonicalUrl('/'))
+    });
     const onScroll = () => setShowTop(window.scrollY > 480);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
-    <div className="landing-page-root">
+    <div className={`landing-page-root lp-snow-${snowIntensity}`}>
       <WinterPageSnow />
       <WinterCursorTrail />
+      <div className="lp-weather-float">
+        <SnowfallIntensityController
+          intensity={snowIntensity}
+          onChange={setSnowIntensity}
+          disabled={reducedMotion}
+        />
+      </div>
       <motion.div className="lp-scroll-progress" style={{ scaleX }} aria-hidden="true" />
       {/* 1. Sticky Navigation Header */}
       <LandingNavbar />

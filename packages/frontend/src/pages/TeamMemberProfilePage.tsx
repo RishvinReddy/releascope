@@ -4,6 +4,7 @@ import { TEAM_MEMBERS, type TeamMember } from '../data/teamMembers';
 import { useRouter } from '../router/Router';
 import { LandingNavbar } from '../components/landing/LandingNavbar';
 import { LandingFooter } from '../components/landing/LandingFooter';
+import { applyRouteSeo } from '../seo/seoUtils';
 import '../components/landing/landing.css';
 
 export interface TeamMemberProfilePageProps {
@@ -19,26 +20,14 @@ export const TeamMemberProfilePage: React.FC<TeamMemberProfilePageProps> = ({ me
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    const prevTitle = document.title;
-    document.title = `${member.name} (${member.handle}) — Build Bros | Releascope`;
-
-    const metaDesc = document.querySelector('meta[name="description"]');
-    const prevDesc = metaDesc?.getAttribute('content') || '';
-    if (metaDesc) {
-      metaDesc.setAttribute('content', `${member.name} — ${member.shortIntroduction}. Build Bros team profile for Releascope.`);
-    }
-
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    const prevOgTitle = ogTitle?.getAttribute('content') || '';
-    if (ogTitle) {
-      ogTitle.setAttribute('content', `${member.name} — Build Bros | Releascope`);
-    }
-
-    return () => {
-      document.title = prevTitle;
-      if (metaDesc && prevDesc) metaDesc.setAttribute('content', prevDesc);
-      if (ogTitle && prevOgTitle) ogTitle.setAttribute('content', prevOgTitle);
-    };
+    applyRouteSeo({
+      title: `${member.name} (${member.handle}) — Build Bros | Releascope`,
+      description: `${member.name} — ${member.shortIntroduction}. Build Bros team profile for Releascope.`,
+      path: `/team/${member.slug}`,
+      ogType: 'profile',
+      ogImage: member.image || '/logo-horizontal.png',
+      keywords: [member.name, member.handle, 'Build Bros', 'Releascope', 'Winter Hacks 2026']
+    });
   }, [member]);
 
   const navigateToMember = (e: React.MouseEvent<HTMLAnchorElement>, slug: string) => {
