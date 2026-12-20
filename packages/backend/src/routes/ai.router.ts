@@ -1,11 +1,13 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { aiService, AiService } from '../modules/ai/ai.service.js';
 import { aiQueueService, AiQueueService } from '../modules/ai/ai-queue.service.js';
+import { ollamaRuntimeService, OllamaRuntimeService } from '../modules/ai/ollama-runtime.service.js';
 import { AppError } from '../middleware/errorHandler.js';
 
 export function createAiRouter(
   service: AiService = aiService,
-  queue: AiQueueService = aiQueueService
+  queue: AiQueueService = aiQueueService,
+  runtime: OllamaRuntimeService = ollamaRuntimeService
 ): Router {
   const router = Router();
 
@@ -167,6 +169,49 @@ export function createAiRouter(
       });
 
       res.json({ findings, total: findings.length });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /**
+   * GET /api/ai/ollama/check
+   * Check local Ollama binary, daemon state, and installed models
+   */
+  router.get('/ai/ollama/check', async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await runtime.checkAndDiscover();
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /**
+   * POST /api/ai/ollama/start
+   * Start Ollama (if needed) and load the selected local model
+   */
+  router.post('/ai/ollama/start', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const model = typeof req.body?.model === 'string' ? req.body.model.trim() : '';
+      if (!model) {
+        return next(new AppError('A target model name is required.', 400, 'MODEL_REQUIRED'));
+      }
+      const result = await runtime.startModel(model);
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /**
+   * POST /api/ai/ollama/stop
+   * Unload active model and stop the local Ollama runtime
+   */
+  router.post('/ai/ollama/stop', async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await runtime.stopRuntime();
+      res.json(result);
     } catch (err) {
       next(err);
     }

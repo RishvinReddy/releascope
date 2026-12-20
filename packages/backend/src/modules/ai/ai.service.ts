@@ -28,11 +28,13 @@ export class AiService {
     const queueStats = this.repo.getQueueStats();
     const stats = this.repo.getStats();
 
+    const activeModel = this.ollama.getTargetModel() || config.ollamaModel || 'qwen2.5-coder:3b';
+
     return {
       runtimeAvailable: health.status === 'READY',
       modelAvailable: health.modelLoaded,
-      modelName: config.ollamaModel || 'qwen2.5-coder:3b',
-      modelVersion: 'qwen2.5-coder:3b',
+      modelName: activeModel,
+      modelVersion: activeModel,
       lastSuccessfulInferenceAt: stats.totalAnalyses > 0 ? new Date().toISOString() : null,
       queue: {
         pendingJobs: queueStats.pendingJobs,

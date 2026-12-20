@@ -1,0 +1,297 @@
+/* Releascope Analysis Archive — Editorial Enterprise Styles */
+
+.ha-shell {
+  --ha-ivory: #F8F7F3;
+  --ha-white: #FFFFFF;
+  --ha-ink: #172033;
+  --ha-blue: #2563EB;
+  --ha-teal: #0F9F8A;
+  --ha-border: #E7E8EC;
+  --ha-surface: #F3F5F8;
+  --ha-muted: #526077;
+  --ha-danger: #DC2626;
+  --ha-warn: #D97706;
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--ha-ink);
+  font-family: "Times New Roman", Times, serif;
+}
+
+.ha-header-card {
+  background: var(--ha-white);
+  border: 1px solid var(--ha-border);
+  border-radius: 14px;
+  padding: 26px 28px;
+  box-shadow: 0 2px 12px rgba(23, 32, 51, 0.03);
+}
+
+.ha-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--ha-border);
+}
+
+.ha-eyebrow {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ha-blue);
+  margin-bottom: 6px;
+}
+
+.ha-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.ha-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(24px, 2.6vw, 31px);
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--ha-ink);
+  margin: 0;
+}
+
+.ha-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  background: #ECFDF5;
+  color: #0F766E;
+  border: 1px solid #A7F3D0;
+}
+
+.ha-subtitle {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ha-muted);
+  margin: 0;
+  max-width: 720px;
+}
+
+.ha-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ha-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 8px;
+  border: 1px solid var(--ha-border);
+  background: var(--ha-white);
+  color: var(--ha-ink);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ha-btn:hover:not(:disabled) {
+  border-color: var(--ha-blue);
+  background: var(--ha-surface);
+}
+
+.ha-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ha-btn-primary {
+  background: var(--ha-blue);
+  border-color: var(--ha-blue);
+  color: #FFFFFF;
+}
+
+.ha-btn-primary:hover:not(:disabled) {
+  background: #1D4ED8;
+  border-color: #1D4ED8;
+}
+
+.ha-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 20px;
+}
+
+.ha-kpi-card {
+  background: var(--ha-ivory);
+  border: 1px solid var(--ha-border);
+  border-radius: 10px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ha-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ha-muted);
+}
+
+.ha-kpi-value {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ha-ink);
+}
+
+.ha-kpi-sub {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11.5px;
+  color: var(--ha-muted);
+}
+
+/* Horizontal Filter Toolbar */
+.ha-toolbar {
+  background: var(--ha-white);
+  border: 1px solid var(--ha-border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ha-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ha-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ha-field-label {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ha-muted);
+  text-transform: uppercase;
+}
+
+.ha-input {
+  padding: 7px 11px;
+  border: 1px solid var(--ha-border);
+  border-radius: 7px;
+  background: var(--ha-ivory);
+  color: var(--ha-ink);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12.5px;
+}
+
+.ha-input:focus {
+  outline: none;
+  border-color: var(--ha-blue);
+  background: var(--ha-white);
+}
+
+.ha-count {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+  color: var(--ha-muted);
+}
+
+/* Empty State */
+.ha-empty-card {
+  background: var(--ha-white);
+  border: 1px solid var(--ha-border);
+  border-radius: 14px;
+  padding: 40px 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.ha-empty-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--ha-ivory);
+  border: 1px solid var(--ha-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ha-blue);
+}
+
+.ha-empty-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  color: var(--ha-ink);
+  margin: 0;
+}
+
+.ha-empty-desc {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ha-muted);
+  margin: 0;
+  max-width: 580px;
+}
+
+.ha-table-card {
+  background: var(--ha-white);
+  border: 1px solid var(--ha-border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(23, 32, 51, 0.03);
+}
+
+@media (max-width: 960px) {
+  .ha-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .ha-header-card {
+    padding: 18px;
+  }
+
+  .ha-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -51,7 +51,7 @@ export interface OllamaHealthStatus {
 
 export class OllamaClient {
   private readonly baseUrl: string;
-  private readonly defaultModel: string;
+  private defaultModel: string;
   private readonly timeoutMs: number;
   private readonly maxRetries: number;
 
@@ -65,6 +65,21 @@ export class OllamaClient {
     this.defaultModel = options?.defaultModel || config.ollamaModel || 'qwen2.5-coder:3b';
     this.timeoutMs = options?.timeoutMs || config.ollamaTimeoutMs || 180000;
     this.maxRetries = options?.maxRetries ?? config.ollamaMaxRetries ?? 1;
+  }
+
+  public getBaseUrl(): string {
+    return this.baseUrl;
+  }
+
+  public getTargetModel(): string {
+    return this.defaultModel;
+  }
+
+  public setTargetModel(model: string): void {
+    const trimmed = model.trim();
+    if (trimmed) {
+      this.defaultModel = trimmed;
+    }
   }
 
   /**

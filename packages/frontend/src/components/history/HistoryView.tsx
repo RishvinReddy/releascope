@@ -6,21 +6,26 @@ import type {
   Severity,
   AnalysesFilterQuery
 } from '@deploypulse/shared';
-import { fetchAnalyses, fetchAnalysisById } from '../../config/api';
+import { API_BASE_URL, fetchAnalyses, fetchAnalysisById } from '../../config/api';
 import { LoadingSkeleton } from '../common/LoadingSkeleton';
 import { ErrorState } from '../common/ErrorState';
-import { EmptyState } from '../common/EmptyState';
 import { MotionButton } from '../common/MotionButton';
+import { DemoScenarioAction } from '../demo/DemoScenarioAction';
 import {
   Archive,
   RefreshCw,
-  Filter,
   Eye,
   X,
   Terminal,
   CheckCircle2,
-  ExternalLink
+  ExternalLink,
+  Download,
+  Database,
+  ShieldAlert,
+  ShieldCheck,
+  Layers
 } from 'lucide-react';
+import './history-archive.css';
 
 export interface HistoryViewProps {
   onInspectRun?: (owner: string, repo: string, runId: number) => void;
@@ -35,6 +40,7 @@ export const HistoryView: React.FC<HistoryViewProps> = () => {
   const [categoryFilter, setCategoryFilter] = useState<FailureCategory | ''>('');
   const [severityFilter, setSeverityFilter] = useState<Severity | ''>('');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
+  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedAnalysis, setSelectedAnalysis] = useState<AnalysisResult | null>(null);
@@ -66,58 +72,133 @@ export const HistoryView: React.FC<HistoryViewProps> = () => {
     loadAnalyses();
   }, [loadAnalyses]);
 
+  useEffect(() => {
+    if (!selectedAnalysis) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedAnalysis(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedAnalysis]);
+
   const handleOpenDetail = async (id: string) => {
     try {
       const detail = await fetchAnalysisById(id);
       setSelectedAnalysis(detail.analysis);
     } catch {
-      const local = analyses.find(a => a.id === id);
+      const local = analyses.find((a) => a.id === id);
       if (local) setSelectedAnalysis(local);
     }
   };
 
+  const visibleAnalyses = analyses.filter((ana) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      ana.workflowName.toLowerCase().includes(q) ||
+      ana.jobName.toLowerCase().includes(q) ||
+      ana.failureCategory.toLowerCase().includes(q) ||
+      (ana.summary || '').toLowerCase().includes(q) ||
+      String(ana.runId).includes(q)
+    );
+  });
+
+  const criticalOrHighCount = analyses.filter(
+    (a) => a.severity === 'CRITICAL' || a.severity === 'HIGH'
+  ).length;
+
   return (
-    <div className="workspace-view editorial-workspace aurora-history-view">
-      {/* Header Banner */}
-      <div className="card history-header-card glass-panel">
-        <div className="history-header-left">
-          <div className="history-icon-badge glass-panel-elevated">
-            <Archive size={20} strokeWidth={2} />
-          </div>
+    <div className="workspace-view editorial-workspace ha-shell" role="main" aria-label="Analysis Archive">
+      {/* 1. Editorial Header & KPI Strip */}
+      <section className="ha-header-card">
+        <div className="ha-header-top">
           <div>
-            <div className="history-title-row">
-              <h1 className="history-main-title">Analysis Archive</h1>
-              <span className="badge badge-accent mono-text">SQLite Persistent</span>
+            <div className="ha-eyebrow">RELEASCOPE / DIAGNOSTIC ARCHIVE</div>
+            <div className="ha-title-row">
+              <h1 className="ha-title">Analysis Archive</h1>
+              <span className="ha-pill">SQLite WAL Persistent</span>
             </div>
-            <p className="history-subtitle">
-              Immutable audit trail of diagnosed CI/CD workflow failures, categorized root causes, and verified runner log evidence.
+            <p className="ha-subtitle">
+              Persistent SQLite WAL audit trail of diagnosed CI/CD workflow failures, categorized root causes, and sanitized runner log evidence.
             </p>
           </div>
+
+          <div className="ha-actions">
+            <a
+              href={`${API_BASE_URL}/settings/data/export`}
+              download="releascope-analyses-export.json"
+              className="ha-btn"
+            >
+              <Download size={13} aria-hidden="true" />
+              <span>Export JSON</span>
+            </a>
+            <button
+              type="button"
+              className="ha-btn ha-btn-primary"
+              onClick={() => void loadAnalyses()}
+              disabled={loading}
+            >
+              <RefreshCw size={13} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
+              <span>Refresh</span>
+            </button>
+          </div>
         </div>
 
-        <div className="history-header-actions">
-          <span className="history-stats-pill mono-text">Total Records: <strong>{totalCount}</strong></span>
-          <MotionButton
-            variant="secondary"
-            size="sm"
-            onClick={loadAnalyses}
-            disabled={loading}
-            icon={<RefreshCw size={13} strokeWidth={2.5} className={loading ? 'animate-spin' : ''} />}
-          >
-            Refresh
-          </MotionButton>
-        </div>
-      </div>
+        <div className="ha-kpi-grid">
+          <div className="ha-kpi-card">
+            <div className="ha-kpi-label">
+              <Layers size={13} aria-hidden="true" /> TOTAL RECORDS
+            </div>
+            <div className="ha-kpi-value">{totalCount}</div>
+            <div className="ha-kpi-sub">Stored in SQLite archive</div>
+          </div>
 
-      {/* Filter Toolbar */}
-      <div className="card history-filters-card glass-panel">
-        <div className="filters-group-row">
-          <div className="filter-pill-item">
-            <Filter size={13} strokeWidth={2} className="filter-label-icon" />
-            <label htmlFor="history-cat-filter" className="filter-item-label">Category:</label>
+          <div className="ha-kpi-card">
+            <div className="ha-kpi-label">
+              <ShieldAlert size={13} aria-hidden="true" /> CRITICAL / HIGH
+            </div>
+            <div className="ha-kpi-value">{criticalOrHighCount}</div>
+            <div className="ha-kpi-sub">On current page ({analyses.length} loaded)</div>
+          </div>
+
+          <div className="ha-kpi-card">
+            <div className="ha-kpi-label">
+              <Database size={13} aria-hidden="true" /> PRIMARY STORE
+            </div>
+            <div className="ha-kpi-value">SQLite WAL</div>
+            <div className="ha-kpi-sub">Local transactional persistence</div>
+          </div>
+
+          <div className="ha-kpi-card">
+            <div className="ha-kpi-label">
+              <ShieldCheck size={13} aria-hidden="true" /> EVIDENCE ENGINE
+            </div>
+            <div className="ha-kpi-value">47 Rules</div>
+            <div className="ha-kpi-sub">Secret-redacted log snippets</div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Horizontal Filter & Search Toolbar */}
+      <section className="ha-toolbar" aria-label="Filter archive records">
+        <div className="ha-toolbar-group">
+          <div className="ha-field">
+            <label htmlFor="history-search" className="ha-field-label">Search</label>
+            <input
+              id="history-search"
+              type="search"
+              className="ha-input"
+              placeholder="Workflow, job, rule, run ID..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+
+          <div className="ha-field">
+            <label htmlFor="history-cat-filter" className="ha-field-label">Category</label>
             <select
               id="history-cat-filter"
-              className="select-input glass-select"
+              className="ha-input"
               value={categoryFilter}
               onChange={(e) => {
                 setCategoryFilter(e.target.value as FailureCategory | '');
@@ -127,11 +208,11 @@ export const HistoryView: React.FC<HistoryViewProps> = () => {
               <option value="">All Categories</option>
               <option value="DEPENDENCY_ERROR">Dependency Error</option>
               <option value="TEST_FAILURE">Test Failure</option>
-              <option value="BUILD_ERROR">Build & Compilation</option>
-              <option value="LINT_ERROR">Lint & Formatting</option>
+              <option value="BUILD_ERROR">Build &amp; Compilation</option>
+              <option value="LINT_ERROR">Lint &amp; Formatting</option>
               <option value="DOCKER_ERROR">Docker Build</option>
               <option value="CONFIG_ERROR">Configuration</option>
-              <option value="PERMISSION_ERROR">Permission & Auth</option>
+              <option value="PERMISSION_ERROR">Permission &amp; Auth</option>
               <option value="TIMEOUT_ERROR">Timeout</option>
               <option value="NETWORK_ERROR">Network Error</option>
               <option value="RESOURCE_LIMIT">Resource Limit</option>
@@ -139,11 +220,11 @@ export const HistoryView: React.FC<HistoryViewProps> = () => {
             </select>
           </div>
 
-          <div className="filter-pill-item">
-            <label htmlFor="history-sev-filter" className="filter-item-label">Severity:</label>
+          <div className="ha-field">
+            <label htmlFor="history-sev-filter" className="ha-field-label">Severity</label>
             <select
               id="history-sev-filter"
-              className="select-input glass-select"
+              className="ha-input"
               value={severityFilter}
               onChange={(e) => {
                 setSeverityFilter(e.target.value as Severity | '');
@@ -158,11 +239,11 @@ export const HistoryView: React.FC<HistoryViewProps> = () => {
             </select>
           </div>
 
-          <div className="filter-pill-item">
-            <label htmlFor="history-sort-filter" className="filter-item-label">Sort:</label>
+          <div className="ha-field">
+            <label htmlFor="history-sort-filter" className="ha-field-label">Sort</label>
             <select
               id="history-sort-filter"
-              className="select-input glass-select"
+              className="ha-input"
               value={sortOrder}
               onChange={(e) => {
                 setSortOrder(e.target.value as 'newest' | 'oldest');
@@ -174,9 +255,13 @@ export const HistoryView: React.FC<HistoryViewProps> = () => {
             </select>
           </div>
         </div>
-      </div>
 
-      {/* Content Area */}
+        <div className="ha-count">
+          Showing {visibleAnalyses.length} of {totalCount} records
+        </div>
+      </section>
+
+      {/* 3. Archive Content */}
       {error && (
         <ErrorState
           error={error}
@@ -186,24 +271,48 @@ export const HistoryView: React.FC<HistoryViewProps> = () => {
       )}
 
       {loading && !error && (
-        <div className="card glass-panel" style={{ padding: '24px' }}>
+        <div className="ha-empty-card" style={{ alignItems: 'stretch' }}>
           <LoadingSkeleton rows={5} height="48px" />
         </div>
       )}
 
-      {!loading && !error && analyses.length === 0 && (
-        <EmptyState
-          title="No Failure Diagnoses Found"
-          description={
-            categoryFilter || severityFilter
-              ? 'No historical analyses match the currently applied filters. Try resetting the filters above.'
-              : 'Zero failure analyses have been run yet. Navigate to the Workflow Explorer or Continuous Monitor to inspect failed runs and trigger deterministic diagnostics.'
-          }
-        />
+      {!loading && !error && visibleAnalyses.length === 0 && (
+        <section className="ha-empty-card">
+          <div className="ha-empty-icon">
+            <Archive size={22} strokeWidth={1.8} aria-hidden="true" />
+          </div>
+          <h2 className="ha-empty-title">No Failure Diagnoses Found</h2>
+          <p className="ha-empty-desc">
+            {categoryFilter || severityFilter || searchQuery.trim()
+              ? 'No archived analyses match the currently applied filters. Reset your filters to view all records.'
+              : 'Zero failure analyses have been recorded yet. Inspect a failed workflow run in Workflow Explorer, or load the simulated Winter Relief scenario below to inspect a deterministic diagnosis.'}
+          </p>
+
+          {(categoryFilter || severityFilter || searchQuery.trim()) && (
+            <button
+              type="button"
+              className="ha-btn"
+              onClick={() => {
+                setCategoryFilter('');
+                setSeverityFilter('');
+                setSearchQuery('');
+                setPage(1);
+              }}
+            >
+              Reset Filters
+            </button>
+          )}
+
+          {!categoryFilter && !severityFilter && !searchQuery.trim() && (
+            <div style={{ width: '100%', maxWidth: 760, marginTop: 10, textAlign: 'left' }}>
+              <DemoScenarioAction onSeeded={() => void loadAnalyses()} />
+            </div>
+          )}
+        </section>
       )}
 
-      {!loading && !error && analyses.length > 0 && (
-        <div className="card history-table-card glass-panel" style={{ padding: 0, overflow: 'hidden' }}>
+      {!loading && !error && visibleAnalyses.length > 0 && (
+        <div className="ha-table-card">
           <div className="table-wrapper">
             <table className="workflow-table">
               <thead>
@@ -218,70 +327,67 @@ export const HistoryView: React.FC<HistoryViewProps> = () => {
                 </tr>
               </thead>
               <tbody>
-                {analyses.map((ana) => {
-                  return (
-                    <tr key={ana.id} className="workflow-table-row">
-                      <td>
-                        <div className="table-repo-col">
-                          <span className="repo-name-text">{ana.workflowName}</span>
-                          <span className="commit-meta-sub mono-text">
-                            Job: {ana.jobName} · Run #{ana.runId}
-                          </span>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="badge badge-failure mono-text">{ana.failureCategory}</span>
-                      </td>
-                      <td>
-                        <span className="badge badge-neutral mono-text">{ana.severity}</span>
-                      </td>
-                      <td>
-                        <span className="badge badge-success mono-text">{ana.matchStrength}</span>
-                      </td>
-                      <td>
-                        <div className="table-commit-msg" title={ana.summary}>
-                          {ana.summary ? ana.summary.substring(0, 95) : '—'}
-                          {ana.summary && ana.summary.length > 95 ? '...' : ''}
-                        </div>
-                      </td>
-                      <td>
-                        <span className="mono-text" style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-                          {new Date(ana.createdAt).toLocaleDateString([], { month: '2-digit', day: '2-digit', year: 'numeric' })},{' '}
-                          {new Date(ana.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                {visibleAnalyses.map((ana) => (
+                  <tr key={ana.id} className="workflow-table-row">
+                    <td>
+                      <div className="table-repo-col">
+                        <span className="repo-name-text">{ana.workflowName}</span>
+                        <span className="commit-meta-sub mono-text">
+                          Job: {ana.jobName} · Run #{ana.runId}
                         </span>
-                      </td>
-                      <td style={{ textAlign: 'right' }}>
-                        <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
-                          <MotionButton
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => handleOpenDetail(ana.id)}
-                            icon={<Eye size={12} strokeWidth={2} />}
+                      </div>
+                    </td>
+                    <td>
+                      <span className="badge badge-failure mono-text">{ana.failureCategory}</span>
+                    </td>
+                    <td>
+                      <span className="badge badge-neutral mono-text">{ana.severity}</span>
+                    </td>
+                    <td>
+                      <span className="badge badge-success mono-text">{ana.matchStrength}</span>
+                    </td>
+                    <td>
+                      <div className="table-commit-msg" title={ana.summary}>
+                        {ana.summary ? ana.summary.substring(0, 95) : '—'}
+                        {ana.summary && ana.summary.length > 95 ? '...' : ''}
+                      </div>
+                    </td>
+                    <td>
+                      <span className="mono-text" style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                        {new Date(ana.createdAt).toLocaleDateString([], { month: '2-digit', day: '2-digit', year: 'numeric' })},{' '}
+                        {new Date(ana.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
+                        <MotionButton
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => handleOpenDetail(ana.id)}
+                          icon={<Eye size={12} strokeWidth={2} />}
+                        >
+                          Inspect
+                        </MotionButton>
+                        {ana.htmlUrl && (
+                          <a
+                            href={ana.htmlUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-secondary btn-sm"
+                            title="View on GitHub"
+                            style={{ padding: '6px' }}
                           >
-                            Inspect
-                          </MotionButton>
-                          {ana.htmlUrl && (
-                            <a
-                              href={ana.htmlUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="btn btn-secondary btn-sm"
-                              title="View on GitHub"
-                              style={{ padding: '6px' }}
-                            >
-                              <ExternalLink size={12} strokeWidth={2} />
-                            </a>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                            <ExternalLink size={12} strokeWidth={2} />
+                          </a>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
 
-          {/* Pagination Controls */}
           <div className="table-pagination">
             <span className="pagination-info mono-text">
               Page <strong>{page}</strong> of <strong>{totalPages}</strong> ({totalCount} total)
@@ -308,7 +414,7 @@ export const HistoryView: React.FC<HistoryViewProps> = () => {
         </div>
       )}
 
-      {/* Analysis Detail Modal */}
+      {/* 4. Analysis Detail Modal */}
       <AnimatePresence>
         {selectedAnalysis && (
           <div
@@ -366,10 +472,8 @@ export const HistoryView: React.FC<HistoryViewProps> = () => {
                   </div>
                 </div>
 
-                {/* 3-Tier Results in History Modal */}
                 <div className="investigation-results-container" style={{ marginTop: '20px' }}>
                   <div className="investigation-report-card glass-panel">
-                    {/* Tier 1 */}
                     <div className="tier-section">
                       <div className="tier-header">
                         <span className="tier-badge mono-text">Tier 1</span>
@@ -378,7 +482,6 @@ export const HistoryView: React.FC<HistoryViewProps> = () => {
                       <p className="tier-summary-text">{selectedAnalysis.summary}</p>
                     </div>
 
-                    {/* Tier 2 */}
                     {selectedAnalysis.evidence && selectedAnalysis.evidence.length > 0 && (
                       <div className="tier-section">
                         <div className="tier-header">
@@ -402,7 +505,6 @@ export const HistoryView: React.FC<HistoryViewProps> = () => {
                       </div>
                     )}
 
-                    {/* Tier 3 */}
                     {selectedAnalysis.recommendations && selectedAnalysis.recommendations.length > 0 && (
                       <div className="tier-section">
                         <div className="tier-header">

@@ -478,4 +478,44 @@ export async function fetchDiagnosticsSummary(): Promise<DiagnosticsSummaryRespo
   return request<DiagnosticsSummaryResponse>('/settings/diagnostics');
 }
 
+export interface OllamaCheckResponse {
+  binaryInstalled: boolean;
+  daemonRunning: boolean;
+  availableModels: string[];
+  activeModel: string;
+  managedByReleascope: boolean;
+  message: string;
+}
+
+export interface OllamaStartResponse {
+  running: boolean;
+  model: string;
+  availableModels: string[];
+  message: string;
+}
+
+export interface OllamaStopResponse {
+  running: boolean;
+  message: string;
+}
+
+export async function checkOllamaRuntime(): Promise<OllamaCheckResponse> {
+  return request<OllamaCheckResponse>('/ai/ollama/check');
+}
+
+export async function startOllamaModel(model: string): Promise<OllamaStartResponse> {
+  return request<OllamaStartResponse>('/ai/ollama/start', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model })
+  });
+}
+
+export async function stopOllamaRuntime(): Promise<OllamaStopResponse> {
+  return request<OllamaStopResponse>('/ai/ollama/stop', {
+    method: 'POST'
+  });
+}
+
+
 

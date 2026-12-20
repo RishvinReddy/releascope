@@ -6,7 +6,6 @@ import { useWorkflowRuns } from './hooks/useWorkflowRuns';
 import { useApplicationHealth } from './hooks/useApplicationHealth';
 import { getTabFromPath, getRouteForTab } from './app/navigation';
 import { pageVariants } from './app/pageTransitions';
-import { DIAGNOSTIC_RULE_CATEGORIES } from './config/diagnosticRules';
 import { AppLayout } from './components/layout/AppLayout';
 import type { NavTab } from './components/layout/Sidebar';
 import { RepositorySearch } from './components/repository/RepositorySearch';
@@ -23,20 +22,14 @@ import { HistoryView } from './components/history/HistoryView';
 import { AiIntelligenceView } from './components/ai/AiIntelligenceView';
 import { DemoScenarioAction } from './components/demo/DemoScenarioAction';
 import { SettingsCenter } from './components/settings/SettingsCenter';
+import { DiagnosticRulesPage } from './components/diagnostics/DiagnosticRulesPage';
 import { CodeStudioPage } from './pages/CodeStudioPage';
-import {
-  Rocket,
-  Check,
-  BookOpen,
-  ChevronDown
-} from 'lucide-react';
 import { useRouter } from './router/Router';
 
 export const App: React.FC = () => {
   const { path, navigate } = useRouter();
   const [activeTab, setActiveTab] = useState<NavTab>(() => getTabFromPath(path));
   const [selectedRun, setSelectedRun] = useState<WorkflowRun | null>(null);
-  const [expandedRuleCategory, setExpandedRuleCategory] = useState<string | null>('DEP');
 
   // Synchronize activeTab whenever router path changes (including back/forward history)
   useEffect(() => {
@@ -101,10 +94,6 @@ export const App: React.FC = () => {
   const handleResetFilters = () => {
     setConclusion('all');
     setBranch('');
-  };
-
-  const toggleRuleCategory = (categoryId: string) => {
-    setExpandedRuleCategory((prev) => (prev === categoryId ? null : categoryId));
   };
 
   return (
@@ -181,7 +170,7 @@ export const App: React.FC = () => {
             exit="exit"
             className="workspace-motion-wrapper"
           >
-            <div className="workspace-view editorial-workspace">
+            <div className="workspace-view editorial-workspace we-shell">
               <RepositorySearch
                 onSearch={handleSearch}
                 loading={repoLoading}
@@ -190,7 +179,7 @@ export const App: React.FC = () => {
               />
 
               {repoLoading && (
-                <div className="repo-loading-card glass-panel">
+                <div className="we-empty-card">
                   <LoadingSkeleton rows={3} height="32px" />
                 </div>
               )}
@@ -208,14 +197,12 @@ export const App: React.FC = () => {
                   <RepositoryInfo repo={repoInfo} />
                   <MetricsGrid runs={runs} totalHistoryCount={totalCount} />
 
-                  <div className="card workflow-explorer-card glass-panel">
-                    <div className="explorer-card-header">
-                      <div>
-                        <h3 className="explorer-card-title">GitHub Actions Workflow Runs</h3>
-                        <p className="explorer-card-subtitle">
-                          Inspect pipeline executions, filter by status or branch, and drill down into diagnostic failure reports.
-                        </p>
-                      </div>
+                  <div className="we-table-card">
+                    <div className="we-table-header">
+                      <h3 className="we-table-title">GitHub Actions Workflow Runs</h3>
+                      <p className="we-table-sub">
+                        Inspect pipeline executions, filter by status or branch, and drill down into diagnostic failure reports.
+                      </p>
                     </div>
 
                     <WorkflowFilters
@@ -255,34 +242,56 @@ export const App: React.FC = () => {
               )}
 
               {!repoInfo && !repoLoading && !repoError && (
-                <div className="welcome-banner card glass-panel">
-                  <div className="welcome-icon-bubble glass-panel-elevated">
-                    <Rocket size={24} strokeWidth={2} className="accent-icon" />
-                  </div>
-                  <h3 className="welcome-title">Ready to Explore GitHub Actions Pipelines</h3>
-                  <p className="welcome-description">
-                    Enter any public GitHub repository above (e.g. <code>YashwanthNavari/testingfile</code>, <code>actions/toolkit</code>, or <code>expressjs/express</code>)
-                    to view live workflow execution history, inspect job steps, and pinpoint deployment failures.
-                  </p>
-                  <div className="welcome-features-list">
-                    <div className="welcome-feature-item">
-                      <span className="feature-check"><Check size={14} strokeWidth={2.5} /></span>
-                      <span>Live GitHub Actions API integration with ETag caching</span>
-                    </div>
-                    <div className="welcome-feature-item">
-                      <span className="feature-check"><Check size={14} strokeWidth={2.5} /></span>
-                      <span>Filtered conclusion views (Success, Failure, Cancelled)</span>
-                    </div>
-                    <div className="welcome-feature-item">
-                      <span className="feature-check"><Check size={14} strokeWidth={2.5} /></span>
-                      <span>Granular job and step inspection</span>
-                    </div>
-                    <div className="welcome-feature-item">
-                      <span className="feature-check"><Check size={14} strokeWidth={2.5} /></span>
-                      <span>Zero fake or simulated production metrics</span>
+                <section className="we-empty-card" aria-labelledby="we-ready-title">
+                  <div className="we-empty-header">
+                    <div>
+                      <div className="we-eyebrow">PIPELINE INTELLIGENCE</div>
+                      <h2 id="we-ready-title" className="we-empty-title">Ready to Explore GitHub Actions Pipelines</h2>
+                      <p className="we-empty-desc">
+                        Enter any public GitHub repository above or select a public benchmark repository below to inspect live workflow runs, job steps, and deterministic failure diagnostics.
+                      </p>
                     </div>
                   </div>
-                </div>
+
+                  <div className="we-pillars-grid">
+                    <div className="we-pillar">
+                      <span className="we-pillar-num">01 · TELEMETRY</span>
+                      <h3 className="we-pillar-title">Live GitHub Actions API</h3>
+                      <p className="we-pillar-text">
+                        Queries real workflow runs with ETag conditional caching and rate-limit awareness — zero fabricated metrics.
+                      </p>
+                    </div>
+                    <div className="we-pillar">
+                      <span className="we-pillar-num">02 · GRANULARITY</span>
+                      <h3 className="we-pillar-title">Job &amp; Step Inspection</h3>
+                      <p className="we-pillar-text">
+                        Filter runs by conclusion or branch and drill down into individual job steps, exit codes, and execution durations.
+                      </p>
+                    </div>
+                    <div className="we-pillar">
+                      <span className="we-pillar-num">03 · ASSURANCE</span>
+                      <h3 className="we-pillar-title">47-Rule Failure Analysis</h3>
+                      <p className="we-pillar-text">
+                        Redacts secrets from raw CI logs and correlates failures against 47 deterministic diagnostic rules.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="we-samples-row">
+                    <button type="button" className="we-sample-btn" onClick={() => handleSearch('actions', 'toolkit')}>
+                      <span className="we-sample-repo">actions/toolkit</span>
+                      <span className="we-sample-note">Official GitHub Actions TypeScript SDK workflows</span>
+                    </button>
+                    <button type="button" className="we-sample-btn" onClick={() => handleSearch('expressjs', 'express')}>
+                      <span className="we-sample-repo">expressjs/express</span>
+                      <span className="we-sample-note">Node.js web framework CI matrix runs</span>
+                    </button>
+                    <button type="button" className="we-sample-btn" onClick={() => handleSearch('vitejs', 'vite')}>
+                      <span className="we-sample-repo">vitejs/vite</span>
+                      <span className="we-sample-note">Frontend build toolchain CI pipelines</span>
+                    </button>
+                  </div>
+                </section>
               )}
 
               {selectedRun && (
@@ -323,63 +332,7 @@ export const App: React.FC = () => {
             exit="exit"
             className="workspace-motion-wrapper"
           >
-            <div className="card editorial-workspace glass-panel shell-section-card">
-              <div className="shell-section-header">
-                <div className="shell-section-title-row">
-                  <div className="history-icon-badge glass-panel-elevated">
-                    <BookOpen size={20} strokeWidth={2} />
-                  </div>
-                  <h1 className="workspace-main-title shell-section-title">
-                    Diagnostic Methodology & 47-Rule Architecture
-                  </h1>
-                </div>
-              </div>
-              <p className="shell-section-subtitle">
-                Releascope uses a transparent, deterministic rule-based engine rather than opaque black-box scoring or hallucinated summaries. Every diagnosis maps directly to verified runner log evidence with exact line numbers and deterministic rule IDs.
-              </p>
-              <div className="methodology-grid">
-                {DIAGNOSTIC_RULE_CATEGORIES.map((cat) => {
-                  const isExp = expandedRuleCategory === cat.id;
-                  return (
-                    <motion.div
-                      key={cat.id}
-                      role="button"
-                      tabIndex={0}
-                      aria-expanded={isExp}
-                      className="card glass-panel-elevated methodology-card"
-                      onClick={() => toggleRuleCategory(cat.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          toggleRuleCategory(cat.id);
-                        }
-                      }}
-                      whileHover={{ y: -2 }}
-                    >
-                      <div className="methodology-card-header">
-                        <h3 className="methodology-card-title">{cat.title}</h3>
-                        <ChevronDown
-                          size={16}
-                          className={`methodology-chevron${isExp ? ' expanded' : ''}`}
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <p className="methodology-card-desc">{cat.desc}</p>
-                      {isExp && (
-                        <div className="methodology-rules-list">
-                          {cat.rules.map((r) => (
-                            <div key={r} className="mono-text methodology-rule-item">
-                              <span className="methodology-rule-dot">•</span>
-                              <span>{r}</span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </div>
+            <DiagnosticRulesPage />
           </motion.div>
         )}
 

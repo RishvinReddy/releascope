@@ -14,6 +14,7 @@ import { LandingTeam } from './LandingTeam';
 import { LandingTechSpecs } from './LandingTechSpecs';
 import { LandingPreviewGallery } from './LandingPreviewGallery';
 import { LandingRoadmap } from './LandingRoadmap';
+import { LandingGitHubGuide } from './LandingGitHubGuide';
 import { LandingCta } from './LandingCta';
 import { LandingFooter } from './LandingFooter';
 
@@ -69,6 +70,9 @@ export const LandingPageView: React.FC = () => {
 
         {/* 11. Product Roadmap & Baseline Ledger */}
         <LandingRoadmap />
+
+        {/* 11b. GitHub Integration Onboarding Guide */}
+        <LandingGitHubGuide />
 
         {/* 12. Call to Action */}
         <LandingCta />

@@ -1,0 +1,391 @@
+/* Releascope Diagnostic Methodology & 47-Rule Registry — Editorial Enterprise Styles */
+
+.dr-shell {
+  --dr-ivory: #F8F7F3;
+  --dr-white: #FFFFFF;
+  --dr-ink: #172033;
+  --dr-blue: #2563EB;
+  --dr-teal: #0F9F8A;
+  --dr-border: #E7E8EC;
+  --dr-surface: #F3F5F8;
+  --dr-muted: #526077;
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--dr-ink);
+  font-family: "Times New Roman", Times, serif;
+}
+
+.dr-header-card {
+  background: var(--dr-white);
+  border: 1px solid var(--dr-border);
+  border-radius: 14px;
+  padding: 26px 28px;
+  box-shadow: 0 2px 12px rgba(23, 32, 51, 0.03);
+}
+
+.dr-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--dr-border);
+}
+
+.dr-eyebrow {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dr-blue);
+  margin-bottom: 6px;
+}
+
+.dr-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.dr-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(24px, 2.6vw, 31px);
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--dr-ink);
+  margin: 0;
+}
+
+.dr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1px solid #BFDBFE;
+}
+
+.dr-subtitle {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--dr-muted);
+  margin: 0;
+  max-width: 760px;
+}
+
+.dr-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 20px;
+}
+
+.dr-kpi-card {
+  background: var(--dr-ivory);
+  border: 1px solid var(--dr-border);
+  border-radius: 10px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dr-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dr-muted);
+}
+
+.dr-kpi-value {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--dr-ink);
+}
+
+.dr-kpi-sub {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11.5px;
+  color: var(--dr-muted);
+}
+
+/* 3-Stage Pipeline Strip */
+.dr-pipeline-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dr-stage-card {
+  background: var(--dr-white);
+  border: 1px solid var(--dr-border);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+.dr-stage-num {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--dr-teal);
+  margin-bottom: 4px;
+}
+
+.dr-stage-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--dr-ink);
+  margin: 0 0 4px;
+}
+
+.dr-stage-desc {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--dr-muted);
+  margin: 0;
+}
+
+/* Section Cards */
+.dr-section-card {
+  background: var(--dr-white);
+  border: 1px solid var(--dr-border);
+  border-radius: 14px;
+  padding: 24px 26px;
+}
+
+.dr-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--dr-border);
+  margin-bottom: 18px;
+}
+
+.dr-section-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  color: var(--dr-ink);
+  margin: 0 0 4px;
+}
+
+.dr-section-desc {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 15px;
+  color: var(--dr-muted);
+  margin: 0;
+}
+
+/* 10 Categories Grid */
+.dr-cats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dr-cat-card {
+  text-align: left;
+  background: var(--dr-ivory);
+  border: 1px solid var(--dr-border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.dr-cat-card:hover {
+  border-color: var(--dr-blue);
+  background: var(--dr-white);
+}
+
+.dr-cat-card.active {
+  border-color: var(--dr-blue);
+  background: #EFF6FF;
+}
+
+.dr-cat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.dr-cat-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--dr-ink);
+  margin: 0;
+}
+
+.dr-cat-desc {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--dr-muted);
+  margin: 0;
+}
+
+.dr-cat-detail {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--dr-border);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+  color: var(--dr-ink);
+  line-height: 1.5;
+}
+
+/* Rule Registry Controls & Cards */
+.dr-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.dr-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.dr-input {
+  padding: 8px 12px;
+  border: 1px solid var(--dr-border);
+  border-radius: 8px;
+  background: var(--dr-ivory);
+  color: var(--dr-ink);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12.5px;
+}
+
+.dr-input:focus {
+  outline: none;
+  border-color: var(--dr-blue);
+  background: var(--dr-white);
+}
+
+.dr-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dr-rule-card {
+  background: var(--dr-ivory);
+  border: 1px solid var(--dr-border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dr-rule-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+}
+
+.dr-rule-id {
+  font-weight: 700;
+  color: var(--dr-blue);
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  padding: 2px 8px;
+  border-radius: 5px;
+}
+
+.dr-rule-name {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--dr-ink);
+  margin: 0;
+}
+
+.dr-rule-desc {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--dr-muted);
+  margin: 0;
+}
+
+.dr-rule-toggle {
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--dr-blue);
+  cursor: pointer;
+}
+
+.dr-rule-recs {
+  margin: 4px 0 0;
+  padding: 10px 12px 10px 26px;
+  background: var(--dr-white);
+  border: 1px solid var(--dr-border);
+  border-radius: 8px;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 14px;
+  color: var(--dr-ink);
+  line-height: 1.5;
+}
+
+@media (max-width: 960px) {
+  .dr-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dr-pipeline-strip,
+  .dr-cats-grid,
+  .dr-rules-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .dr-header-card,
+  .dr-section-card {
+    padding: 18px;
+  }
+
+  .dr-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

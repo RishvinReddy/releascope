@@ -1,0 +1,326 @@
+/* Releascope Landing Page — Connect GitHub Guide */
+/* Strictly uses Georgia, Times New Roman, and Courier New */
+
+.ghg-section {
+  padding: 88px 0;
+  background: var(--lp-bg);
+  border-top: 1px solid var(--lp-border);
+  border-bottom: 1px solid var(--lp-border);
+}
+
+.ghg-header {
+  max-width: 780px;
+  margin: 0 auto 44px;
+  text-align: center;
+}
+
+.ghg-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  line-height: 1.12;
+  color: var(--lp-text-primary);
+  margin: 0 0 14px;
+}
+
+.ghg-subtitle {
+  font-family: var(--font-body);
+  font-size: clamp(1.0625rem, 1.35vw, 1.2rem);
+  line-height: 1.6;
+  color: var(--lp-text-secondary);
+  margin: 0;
+}
+
+/* 5-Step Progress Strip */
+.ghg-progress-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.ghg-step-tab {
+  text-align: left;
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+}
+
+.ghg-step-tab:hover {
+  border-color: var(--lp-accent);
+  transform: translateY(-1px);
+}
+
+.ghg-step-tab.active {
+  border-color: var(--lp-accent);
+  background: #EFF6FF;
+}
+
+.ghg-step-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lp-accent);
+  margin-bottom: 4px;
+}
+
+.ghg-step-label {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--lp-text-primary);
+  line-height: 1.3;
+}
+
+/* Main 2-Column Layout */
+.ghg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.ghg-card {
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  border-radius: 14px;
+  padding: 26px 28px;
+  box-shadow: 0 4px 16px rgba(23, 32, 51, 0.035);
+}
+
+.ghg-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ghg-step-block {
+  border: 1px solid var(--lp-border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  background: var(--lp-bg);
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.ghg-step-block.active {
+  border-color: var(--lp-accent);
+  background: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.06);
+}
+
+.ghg-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.ghg-step-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--lp-text-primary);
+  margin: 0;
+}
+
+.ghg-step-copy {
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.58;
+  color: var(--lp-text-secondary);
+  margin: 0 0 12px;
+}
+
+.ghg-path-box {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--lp-text-primary);
+  background: #F3F5F8;
+  border: 1px solid var(--lp-border);
+  border-radius: 7px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+
+.ghg-perm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  margin: 10px 0 12px;
+}
+
+.ghg-perm-table th,
+.ghg-perm-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--lp-border);
+}
+
+.ghg-perm-table th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--lp-text-muted);
+}
+
+.ghg-perm-table td:first-child {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--lp-text-primary);
+}
+
+.ghg-perm-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  background: #ECFDF5;
+  color: #0F766E;
+  border: 1px solid #A7F3D0;
+}
+
+.ghg-env-box {
+  background: #111827;
+  color: #E5E7EB;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-x: auto;
+  margin-bottom: 10px;
+}
+
+.ghg-env-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  color: #9CA3AF;
+}
+
+.ghg-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ghg-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Right Column: Security, PAT Comparison & Troubleshooting */
+.ghg-side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ghg-security-box {
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  border-radius: 12px;
+  padding: 20px 22px;
+}
+
+.ghg-security-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: #065F46;
+  margin: 0 0 8px;
+}
+
+.ghg-security-text {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: #064E3B;
+  margin: 0;
+}
+
+.ghg-trouble-item {
+  border: 1px solid var(--lp-border);
+  border-radius: 9px;
+  background: var(--lp-bg);
+  overflow: hidden;
+}
+
+.ghg-trouble-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lp-text-primary);
+  text-align: left;
+}
+
+.ghg-trouble-body {
+  padding: 0 14px 12px;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--lp-text-secondary);
+}
+
+.ghg-cta-footer {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--lp-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+@media (max-width: 960px) {
+  .ghg-progress-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ghg-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .ghg-progress-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .ghg-card {
+    padding: 18px;
+  }
+}
