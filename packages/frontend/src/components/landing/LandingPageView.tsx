@@ -28,8 +28,12 @@ import type { SnowfallIntensity } from './winter/config/winterTokens';
 import { applyRouteSeo } from '../../seo/seoUtils';
 import { getKeywordsForCluster } from '../../seo/keywords';
 import { buildLandingStructuredData, getCanonicalUrl } from '../../seo/structuredData';
+import { buildTeamDirectoryStructuredData } from '../../seo/identities';
+import { useRouter } from '../../router/Router';
 
 export const LandingPageView: React.FC = () => {
+  const { path } = useRouter();
+  const cleanPath = path.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
   const [showTop, setShowTop] = useState(false);
@@ -37,25 +41,43 @@ export const LandingPageView: React.FC = () => {
   const { reducedMotion } = useWinterMotion();
 
   useEffect(() => {
-    // Scroll to top upon landing view mount
-    window.scrollTo(0, 0);
-    applyRouteSeo({
-      title: 'Releascope — See the evidence. Ship with confidence.',
-      description:
-        'Explainable CI/CD deployment failure diagnostics, directional code intelligence, GitHub Actions monitoring, and local Ollama AI investigation.',
-      path: '/',
-      keywords: getKeywordsForCluster([
-        'brand-and-core',
-        'github-cicd',
-        'deterministic-diagnostics',
-        'local-ai-devops'
-      ]),
-      jsonLd: buildLandingStructuredData(getCanonicalUrl('/'))
-    });
+    if (cleanPath === '/team') {
+      document.getElementById('team')?.scrollIntoView({ behavior: 'smooth' });
+      applyRouteSeo({
+        title: 'Build Bros — Releascope Engineering Team | Winter Hacks 2026',
+        description:
+          'Meet Build Bros (CBFR26): Rishvin Reddy, Navari Yashwanth Reddy, Pocharam Gayathri, and Guggilla Yogamruth Reddy building Releascope for Winter Hacks 2026.',
+        path: '/team',
+        keywords: [
+          'Build Bros',
+          'Build Bros Releascope',
+          'Releascope engineering team',
+          'Winter Hacks 2026 team',
+          'Bharat Builds Tour'
+        ],
+        jsonLd: buildTeamDirectoryStructuredData(getCanonicalUrl('/team'))
+      });
+    } else {
+      window.scrollTo(0, 0);
+      applyRouteSeo({
+        title: 'Releascope — See the evidence. Ship with confidence.',
+        description:
+          'Explainable CI/CD deployment failure diagnostics, directional code intelligence, GitHub Actions monitoring, and local Ollama AI investigation.',
+        path: '/',
+        googleSiteVerification: 'gqSeJRumXVEo6URkxbldpICOXZ9OBRZ3gs-B-9Wu-4k',
+        keywords: getKeywordsForCluster([
+          'brand-and-core',
+          'github-cicd',
+          'deterministic-diagnostics',
+          'local-ai-devops'
+        ]),
+        jsonLd: buildLandingStructuredData(getCanonicalUrl('/'))
+      });
+    }
     const onScroll = () => setShowTop(window.scrollY > 480);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [cleanPath]);
 
   return (
     <div className={`landing-page-root lp-snow-${snowIntensity}`}>

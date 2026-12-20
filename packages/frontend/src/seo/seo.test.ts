@@ -60,7 +60,7 @@ describe('Releascope Centralized SEO Module', () => {
   });
 
   it('builds valid landing and FAQ structured data and supports noindex on private routes', () => {
-    const landingLd = buildLandingStructuredData('https://frontend-git-main-rishvin-reddys-projects.vercel.app/');
+    const landingLd = buildLandingStructuredData('https://releascope.vercel.app/');
     expect(landingLd['@context']).toBe('https://schema.org');
 
     const faqLd = buildFaqStructuredData([
@@ -75,5 +75,42 @@ describe('Releascope Centralized SEO Module', () => {
       robots: 'noindex, nofollow'
     });
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, nofollow');
+  });
+});
+
+import { TEAM_MEMBERS } from '../data/teamMembers';
+import {
+  getVerifiedSameAsUrls,
+  getMemberKeywords,
+  buildPersonStructuredData,
+  buildTeamDirectoryStructuredData
+} from './identities';
+
+describe('Build Bros & Individual Identity SEO', () => {
+  it('generates valid Person JSON-LD and verified sameAs links for all 4 members', () => {
+    expect(TEAM_MEMBERS).toHaveLength(4);
+
+    for (const member of TEAM_MEMBERS) {
+      const sameAs = getVerifiedSameAsUrls(member);
+      expect(sameAs.every((u) => u.startsWith('https://'))).toBe(true);
+      expect(sameAs.some((u) => u.includes('github.com/'))).toBe(true);
+
+      const keywords = getMemberKeywords(member);
+      expect(keywords).toContain(member.name);
+      expect(keywords).toContain(member.handle);
+
+      const canonical = getCanonicalUrl(`/team/${member.slug}`);
+      const personLd = buildPersonStructuredData(member, canonical);
+      expect(personLd['@context']).toBe('https://schema.org');
+      const graph = personLd['@graph'] as Array<Record<string, unknown>>;
+      expect(graph.some((node) => node['@type'] === 'Person' && node['name'] === member.name)).toBe(true);
+    }
+  });
+
+  it('builds Team Directory JSON-LD connecting all 4 Build Bros members', () => {
+    const teamLd = buildTeamDirectoryStructuredData(getCanonicalUrl('/team'));
+    const graph = teamLd['@graph'] as Array<Record<string, unknown>>;
+    const people = graph.filter((node) => node['@type'] === 'Person');
+    expect(people).toHaveLength(4);
   });
 });

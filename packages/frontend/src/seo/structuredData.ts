@@ -1,7 +1,7 @@
 export const VERIFIED_PRODUCTION_ORIGIN =
   (typeof import.meta !== 'undefined' &&
     (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_SITE_URL) ||
-  'https://frontend-git-main-rishvin-reddys-projects.vercel.app';
+  'https://releascope.vercel.app';
 
 export function getCanonicalUrl(routePath: string): string {
   const clean = routePath === '/' ? '/' : routePath.replace(/\/+$/, '');

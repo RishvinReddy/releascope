@@ -8,6 +8,7 @@ export interface RouteSeoConfig {
   robots?: 'index, follow' | 'noindex, nofollow';
   ogType?: 'website' | 'article' | 'profile';
   ogImage?: string;
+  googleSiteVerification?: string;
   jsonLd?: Record<string, unknown>;
 }
 
@@ -61,6 +62,9 @@ export function applyRouteSeo(config: RouteSeoConfig): void {
     upsertMeta('name', 'keywords', config.keywords.join(', '));
   }
   upsertMeta('name', 'robots', config.robots || 'index, follow');
+  if (config.googleSiteVerification) {
+    upsertMeta('name', 'google-site-verification', config.googleSiteVerification);
+  }
   upsertCanonical(canonical);
 
   // Open Graph

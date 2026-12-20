@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, GitBranch, ExternalLink, Globe } from 'lucide-react';
 import { TEAM_MEMBERS } from '../../data/teamMembers';
 import { useRouter } from '../../router/Router';
 import { IceCrystalAccent } from './winter/WinterWonderlandKit';
@@ -26,12 +26,9 @@ export const LandingTeam: React.FC = () => {
 
         <div className="lp-team-grid">
           {TEAM_MEMBERS.map((member, idx) => (
-            <motion.a
+            <motion.article
               key={member.slug}
-              href={`/team/${member.slug}`}
               className="lp-team-card lp-team-card-link"
-              onClick={(e) => handleMemberClick(e, member.slug)}
-              aria-label={`View profile for ${member.name}`}
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
@@ -52,11 +49,57 @@ export const LandingTeam: React.FC = () => {
               <h3 className="lp-team-name">{member.name}</h3>
               <p className="lp-team-handle">{member.handle}</p>
               <p className="lp-team-domain">{member.shortIntroduction}</p>
-              <span className="lp-team-view-cta">
+              <div
+                style={{ display: 'flex', justifyContent: 'center', gap: 10, margin: '8px 0 10px' }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {member.links.github && (
+                  <a
+                    href={member.links.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${member.name} GitHub`}
+                    title="GitHub"
+                    style={{ color: '#526077' }}
+                  >
+                    <GitBranch size={14} aria-hidden="true" />
+                  </a>
+                )}
+                {member.links.linkedin && (
+                  <a
+                    href={member.links.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${member.name} LinkedIn`}
+                    title="LinkedIn"
+                    style={{ color: '#526077' }}
+                  >
+                    <ExternalLink size={14} aria-hidden="true" />
+                  </a>
+                )}
+                {member.links.portfolio && (
+                  <a
+                    href={member.links.portfolio}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${member.name} Portfolio`}
+                    title="Portfolio"
+                    style={{ color: '#526077' }}
+                  >
+                    <Globe size={14} aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+              <a
+                href={`/team/${member.slug}`}
+                className="lp-team-view-cta"
+                onClick={(e) => handleMemberClick(e, member.slug)}
+                aria-label={`View profile for ${member.name}`}
+              >
                 <span>View profile</span>
                 <ArrowRight size={12} aria-hidden="true" />
-              </span>
-            </motion.a>
+              </a>
+            </motion.article>
           ))}
         </div>
 

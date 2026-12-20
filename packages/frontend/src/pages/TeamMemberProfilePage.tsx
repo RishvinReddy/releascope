@@ -5,6 +5,8 @@ import { useRouter } from '../router/Router';
 import { LandingNavbar } from '../components/landing/LandingNavbar';
 import { LandingFooter } from '../components/landing/LandingFooter';
 import { applyRouteSeo } from '../seo/seoUtils';
+import { buildPersonStructuredData, getMemberKeywords } from '../seo/identities';
+import { getCanonicalUrl } from '../seo/structuredData';
 import '../components/landing/landing.css';
 
 export interface TeamMemberProfilePageProps {
@@ -20,13 +22,16 @@ export const TeamMemberProfilePage: React.FC<TeamMemberProfilePageProps> = ({ me
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    const routePath = `/team/${member.slug}`;
+    const domainSummary = member.domains.slice(0, 3).join(', ');
     applyRouteSeo({
-      title: `${member.name} (${member.handle}) — Build Bros | Releascope`,
-      description: `${member.name} — ${member.shortIntroduction}. Build Bros team profile for Releascope.`,
-      path: `/team/${member.slug}`,
+      title: `${member.name} | ${member.domains[0] || 'Engineering'} | Releascope`,
+      description: `Explore ${member.name}'s verified profile (${member.handle}), ${domainSummary} work, and Build Bros collaboration on Releascope.`,
+      path: routePath,
       ogType: 'profile',
       ogImage: member.image || '/logo-horizontal.png',
-      keywords: [member.name, member.handle, 'Build Bros', 'Releascope', 'Winter Hacks 2026']
+      keywords: getMemberKeywords(member),
+      jsonLd: buildPersonStructuredData(member, getCanonicalUrl(routePath))
     });
   }, [member]);
 
