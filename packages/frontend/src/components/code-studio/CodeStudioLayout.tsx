@@ -5,6 +5,7 @@ import type { CodeStudioWorkspace } from '../../types/codeStudio';
 interface CodeStudioLayoutProps {
   workspace: CodeStudioWorkspace | null;
   changeCount: number;
+  activeModel?: string;
   explorerPanel: React.ReactNode;
   editorPanel: React.ReactNode;
   assistantPanel: React.ReactNode;
@@ -14,6 +15,7 @@ interface CodeStudioLayoutProps {
 export const CodeStudioLayout: React.FC<CodeStudioLayoutProps> = ({
   workspace,
   changeCount,
+  activeModel = 'qwen3.5:9b',
   explorerPanel,
   editorPanel,
   assistantPanel,
@@ -61,7 +63,7 @@ export const CodeStudioLayout: React.FC<CodeStudioLayoutProps> = ({
           )}
 
           <div
-            title="Read-only metadata & source fetch from GitHub. Local Qwen2.5-Coder 3B inference via Ollama. All edits & diffs tracked locally in SQLite. Zero remote write operations."
+            title={`Read-only metadata & source fetch from GitHub. Local ${activeModel} inference via Ollama. All edits & diffs tracked locally in SQLite. Zero remote write operations.`}
             className="cs-trust-pill"
           >
             <ShieldCheck size={13} />

@@ -1,0 +1,229 @@
+/* Releascope Local AI Model Hub — Editorial Enterprise Light Theme */
+
+.laih-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: #172033;
+  font-family: "Times New Roman", Times, serif;
+}
+
+.laih-hero {
+  background: #FFFFFF;
+  border: 1px solid #E7E8EC;
+  border-radius: 14px;
+  padding: 20px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.laih-eyebrow {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #2563EB;
+  margin-bottom: 4px;
+}
+
+.laih-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(22px, 2.5vw, 28px);
+  font-weight: 700;
+  margin: 0 0 6px;
+  color: #172033;
+}
+
+.laih-subtitle {
+  margin: 0;
+  font-size: 15px;
+  color: #526077;
+  max-width: 720px;
+}
+
+.laih-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #FFFFFF;
+  border: 1px solid #E7E8EC;
+  border-radius: 12px;
+}
+
+.laih-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #E7E8EC;
+  background: #F8F7F3;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #172033;
+  cursor: pointer;
+}
+
+.laih-tab.active {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
+.laih-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1100px) {
+  .laih-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .laih-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.laih-card {
+  background: #FFFFFF;
+  border: 1px solid #E7E8EC;
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.laih-kpi-label {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #526077;
+  margin-bottom: 6px;
+}
+
+.laih-kpi-value {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #172033;
+  margin-bottom: 4px;
+}
+
+.laih-kpi-sub {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11.5px;
+  color: #526077;
+}
+
+.laih-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1180px) {
+  .laih-catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .laih-catalog-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.laih-model-card {
+  background: #FFFFFF;
+  border: 1px solid #E7E8EC;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.laih-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1px solid #E7E8EC;
+  background: #F3F5F8;
+  color: #172033;
+}
+
+.laih-badge.suitable,
+.laih-badge.online {
+  background: #ECFDF5;
+  color: #0F766E;
+  border-color: #A7F3D0;
+}
+
+.laih-badge.constrained {
+  background: #FFFBEB;
+  color: #B45309;
+  border-color: #FDE68A;
+}
+
+.laih-badge.not_recommended,
+.laih-badge.offline {
+  background: #FEF2F2;
+  color: #B91C1C;
+  border-color: #FECACA;
+}
+
+.laih-badge.default {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border-color: #BFDBFE;
+}
+
+.laih-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #F3F5F8;
+  overflow: hidden;
+  border: 1px solid #E7E8EC;
+}
+
+.laih-progress-fill {
+  height: 100%;
+  background: #2563EB;
+  transition: width 0.25s ease;
+}
+
+.laih-shell .ai-btn-primary {
+  background: #2563EB;
+  border: 1px solid #2563EB;
+  color: #FFFFFF;
+}
+
+.laih-shell .ai-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.laih-shell .ai-control-input {
+  background: #FFFFFF;
+  border: 1px solid #D1D5DB;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 13px;
+  color: #172033;
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>/</loc></url>
+  <url><loc>/guide</loc></url>
+  <url><loc>/guide/introduction</loc></url>
+  <url><loc>/guide/getting-started</loc></url>
+  <url><loc>/guide/core-concepts</loc></url>
+  <url><loc>/guide/github-integration</loc></url>
+  <url><loc>/guide/telemetry</loc></url>
+  <url><loc>/guide/continuous-monitoring</loc></url>
+  <url><loc>/guide/workflow-explorer</loc></url>
+  <url><loc>/guide/diagnostics</loc></url>
+  <url><loc>/guide/code-studio</loc></url>
+  <url><loc>/guide/ai-intelligence</loc></url>
+  <url><loc>/guide/local-ai</loc></url>
+  <url><loc>/guide/model-installation</loc></url>
+  <url><loc>/guide/playground-compare</loc></url>
+  <url><loc>/guide/release-assurance</loc></url>
+  <url><loc>/guide/settings</loc></url>
+  <url><loc>/guide/api-reference</loc></url>
+  <url><loc>/guide/architecture</loc></url>
+  <url><loc>/guide/security</loc></url>
+  <url><loc>/guide/deployment</loc></url>
+  <url><loc>/guide/troubleshooting</loc></url>
+  <url><loc>/guide/faq</loc></url>
+  <url><loc>/guide/changelog</loc></url>
+  <url><loc>/journal</loc></url>
+</urlset>

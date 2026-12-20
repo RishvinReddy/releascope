@@ -40,6 +40,13 @@ const ROADMAP_ITEMS: RoadmapItem[] = [
     summary: 'SHA-256-hashed JSON archival with AES256 encryption (mock-tested) and simulated Winter Relief scenario.'
   },
   {
+    id: 'ai-hub-vault',
+    phase: 'Release 2.0',
+    title: 'AI Command Center 2.0, Local Model Hub & Token Vault',
+    status: 'Implemented',
+    summary: '5-scope GitHub workspace, multimodal PNG/file attachments, native Ollama model pull & hardware advisor, and AES-256-GCM multi-token vault.'
+  },
+  {
     id: 's3-worm',
     phase: 'Next',
     title: 'S3 Retrieval Verification, Object Lock & Live AWS Verification',

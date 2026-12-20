@@ -2,12 +2,16 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { aiService, AiService } from '../modules/ai/ai.service.js';
 import { aiQueueService, AiQueueService } from '../modules/ai/ai-queue.service.js';
 import { ollamaRuntimeService, OllamaRuntimeService } from '../modules/ai/ollama-runtime.service.js';
+import { aiLifecycleService, AiLifecycleService } from '../modules/ai/orchestrator/ai-lifecycle.service.js';
+import { aiOrchestratorService, AiOrchestratorService } from '../modules/ai/orchestrator/ai-orchestrator.service.js';
 import { AppError } from '../middleware/errorHandler.js';
 
 export function createAiRouter(
   service: AiService = aiService,
   queue: AiQueueService = aiQueueService,
-  runtime: OllamaRuntimeService = ollamaRuntimeService
+  runtime: OllamaRuntimeService = ollamaRuntimeService,
+  lifecycle: AiLifecycleService = aiLifecycleService,
+  orchestrator: AiOrchestratorService = aiOrchestratorService
 ): Router {
   const router = Router();
 
@@ -211,6 +215,84 @@ export function createAiRouter(
   router.post('/ai/ollama/stop', async (_req: Request, res: Response, next: NextFunction) => {
     try {
       const result = await runtime.stopRuntime();
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /**
+   * GET /api/ai/intelligence/runtime
+   * Extended local AI runtime diagnostics (availability, latency, timeouts, queue)
+   */
+  router.get('/ai/intelligence/runtime', async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const metrics = await orchestrator.getRuntimeMetrics();
+      res.json(metrics);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /**
+   * POST /api/ai/intelligence/incident
+   * AI Incident Intelligence advisory for failed workflow runs
+   */
+  router.post('/ai/intelligence/incident', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await lifecycle.investigateIncident(req.body || {});
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /**
+   * POST /api/ai/intelligence/change-risk
+   * AI Change Risk Assessment advisory for commit diffs
+   */
+  router.post('/ai/intelligence/change-risk', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await lifecycle.assessChangeRisk(req.body || {});
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /**
+   * POST /api/ai/intelligence/release-readiness
+   * AI Release Readiness Advisor explaining verified checks and blocking gates
+   */
+  router.post('/ai/intelligence/release-readiness', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await lifecycle.adviseReleaseReadiness(req.body || {});
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /**
+   * POST /api/ai/intelligence/release-notes
+   * Editable AI Release Notes Generator grounded in verified commits/reviews
+   */
+  router.post('/ai/intelligence/release-notes', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await lifecycle.generateReleaseNotes(req.body || {});
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /**
+   * POST /api/ai/intelligence/repository-qa
+   * Grounded Repository Intelligence Q&A
+   */
+  router.post('/api/ai/intelligence/repository-qa', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await lifecycle.answerRepositoryQuestion(req.body || {});
       res.json(result);
     } catch (err) {
       next(err);

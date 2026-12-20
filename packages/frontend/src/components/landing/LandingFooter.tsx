@@ -2,6 +2,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ExternalLink, ArrowUp, ShieldCheck } from 'lucide-react';
 import { useRouter } from '../../router/Router';
+import { IcicleDecoration } from './winter/WinterWonderlandKit';
+import { WinterPineClusterSvg } from './winter/WinterSceneElements';
 
 export const LandingFooter: React.FC = () => {
   const { navigate } = useRouter();
@@ -12,8 +14,13 @@ export const LandingFooter: React.FC = () => {
   };
 
   return (
-    <footer className="lp-footer" role="contentinfo">
-      <div className="lp-container">
+    <footer className="lp-footer" role="contentinfo" style={{ position: 'relative', overflow: 'hidden' }}>
+      <IcicleDecoration className="lp-footer-icicles" />
+      <div className="lp-footer-pines-bg" aria-hidden="true">
+        <WinterPineClusterSvg />
+        <WinterPineClusterSvg />
+      </div>
+      <div className="lp-container" style={{ position: 'relative', zIndex: 2 }}>
         {/* Top System & Quick-Launch Strip */}
         <motion.div
           className="lp-footer-top-strip"
@@ -69,8 +76,8 @@ export const LandingFooter: React.FC = () => {
             <p className="lp-type-body" style={{ fontSize: 15.5, color: '#9CA3AF', margin: '0 0 14px', maxWidth: 360 }}>
               Software Delivery Intelligence &amp; Release Assurance. AI assists. Evidence validates. Engineers decide.
             </p>
-            <div className="lp-mono" style={{ fontSize: 11.5, color: '#6B7280' }}>
-              Single-team / controlled network scope · MIT License
+            <div className="lp-mono" style={{ fontSize: 11.5, color: '#94A3B8' }}>
+              Winter Hacks 2026 · Arctic Edition · MIT License
             </div>
           </div>
 
@@ -83,6 +90,11 @@ export const LandingFooter: React.FC = () => {
               <li><a href="#trust-safety" className="lp-footer-link">Trust &amp; Policy Gate</a></li>
               <li><a href="#architecture" className="lp-footer-link">System Architecture</a></li>
               <li><a href="#team" className="lp-footer-link">Team</a></li>
+              <li>
+                <a href="/guide" className="lp-footer-link" onClick={(e) => handleRoute(e, '/guide')}>
+                  User Guide
+                </a>
+              </li>
             </ul>
           </div>
 

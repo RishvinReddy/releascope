@@ -1,4 +1,4 @@
-import { config } from '../../config.js';
+import { githubTokenVaultService } from './github-token-vault.service.js';
 import type {
   GitHubClientResponse,
   GitHubTreeResponse,
@@ -26,7 +26,7 @@ export class GitHubClient {
   }
 
   public getToken(): string | undefined {
-    return this.token ?? config.githubToken;
+    return this.token ?? githubTokenVaultService.getActivePlaintextToken();
   }
 
   /**
@@ -35,7 +35,7 @@ export class GitHubClient {
   public async get<T>(
     endpointPath: string,
     queryParams?: Record<string, string | number | boolean | undefined>,
-    options?: { timeoutMs?: number; headers?: Record<string, string> }
+    options?: { timeoutMs?: number; headers?: Record<string, string>; overrideToken?: string; _failoverTried?: boolean }
   ): Promise<GitHubClientResponse<T>> {
     // Prevent SSRF / arbitrary outbound destinations
     if (endpointPath.startsWith('http://') || endpointPath.startsWith('https://')) {
@@ -59,7 +59,7 @@ export class GitHubClient {
       'User-Agent': 'DeployPulse-Server/1.0'
     };
 
-    const activeToken = this.getToken();
+    const activeToken = options?.overrideToken ?? this.getToken();
     if (activeToken) {
       headers['Authorization'] = `Bearer ${activeToken}`;
     }
@@ -124,10 +124,34 @@ export class GitHubClient {
           response.status === 429 ||
           (response.status === 403 && (rateLimitRemaining === 0 || msg.toLowerCase().includes('rate limit')))
         ) {
+          if (!this.token && !options?._failoverTried) {
+            const fallback = githubTokenVaultService
+              .getEnabledPoolTokens()
+              .find((entry) => entry.token !== activeToken);
+            if (fallback) {
+              return this.get<T>(endpointPath, queryParams, {
+                ...options,
+                overrideToken: fallback.token,
+                _failoverTried: true
+              });
+            }
+          }
           throw new GitHubRateLimitError(rateLimitReset, rateLimitLimit);
         }
 
         if (response.status === 401) {
+          if (!this.token && !options?._failoverTried) {
+            const fallback = githubTokenVaultService
+              .getEnabledPoolTokens()
+              .find((entry) => entry.token !== activeToken);
+            if (fallback) {
+              return this.get<T>(endpointPath, queryParams, {
+                ...options,
+                overrideToken: fallback.token,
+                _failoverTried: true
+              });
+            }
+          }
           throw new GitHubAuthError(msg);
         }
 

@@ -512,6 +512,114 @@ export const MIGRATIONS: Migration[] = [
         );
       `);
     }
+  },
+  {
+    version: 9,
+    name: '009_ai_chat',
+    up: (db: Database.Database) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS ai_chat_conversations (
+          id TEXT PRIMARY KEY,
+          title TEXT NOT NULL,
+          context_type TEXT NOT NULL DEFAULT 'general',
+          context_id TEXT,
+          context_label TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS ai_chat_messages (
+          id TEXT PRIMARY KEY,
+          conversation_id TEXT NOT NULL,
+          role TEXT NOT NULL,
+          content TEXT NOT NULL,
+          model TEXT,
+          status TEXT NOT NULL DEFAULT 'COMPLETED',
+          metadata_json TEXT,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (conversation_id) REFERENCES ai_chat_conversations(id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_ai_chat_conv_updated ON ai_chat_conversations (updated_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_ai_chat_msg_conv ON ai_chat_messages (conversation_id, created_at ASC);
+      `);
+    }
+  },
+  {
+    version: 10,
+    name: '010_ai_workspaces',
+    up: (db: Database.Database) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS ai_chat_workspaces (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          scope_mode TEXT NOT NULL DEFAULT 'single_repo',
+          selected_repos_json TEXT NOT NULL DEFAULT '[]',
+          pinned_repos_json TEXT NOT NULL DEFAULT '[]',
+          branch_by_repo_json TEXT NOT NULL DEFAULT '{}',
+          preferences_json TEXT NOT NULL DEFAULT '{}',
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          last_used_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_ai_workspaces_last_used ON ai_chat_workspaces (last_used_at DESC);
+      `);
+    }
+  },
+  {
+    version: 11,
+    name: '011_github_tokens',
+    up: (db: Database.Database) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS github_tokens (
+          id TEXT PRIMARY KEY,
+          label TEXT NOT NULL,
+          token_type TEXT NOT NULL DEFAULT 'unknown',
+          masked_preview TEXT NOT NULL,
+          encrypted_token TEXT NOT NULL,
+          github_login TEXT,
+          scopes_json TEXT NOT NULL DEFAULT '[]',
+          rate_limit_remaining INTEGER,
+          rate_limit_limit INTEGER,
+          rate_limit_reset INTEGER,
+          is_active INTEGER NOT NULL DEFAULT 0,
+          is_multi_enabled INTEGER NOT NULL DEFAULT 1,
+          status TEXT NOT NULL DEFAULT 'UNVERIFIED',
+          last_error TEXT,
+          last_used_at TEXT,
+          last_verified_at TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_github_tokens_active ON github_tokens (is_active DESC, last_used_at DESC);
+      `);
+    }
+  },
+  {
+    version: 12,
+    name: '012_local_ai_downloads',
+    up: (db: Database.Database) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS local_ai_downloads (
+          id TEXT PRIMARY KEY,
+          model_name TEXT NOT NULL,
+          status TEXT NOT NULL,
+          phase TEXT NOT NULL,
+          total_bytes INTEGER,
+          completed_bytes INTEGER,
+          percent INTEGER,
+          indeterminate INTEGER NOT NULL DEFAULT 1,
+          error TEXT,
+          started_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          completed_at TEXT
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_local_ai_downloads_started ON local_ai_downloads (started_at DESC);
+      `);
+    }
   }
 ];
 

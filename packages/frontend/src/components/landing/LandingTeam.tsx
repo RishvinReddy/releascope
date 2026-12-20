@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { TEAM_MEMBERS } from '../../data/teamMembers';
 import { useRouter } from '../../router/Router';
+import { IceCrystalAccent } from './winter/WinterWonderlandKit';
 
 export const LandingTeam: React.FC = () => {
   const { navigate } = useRouter();
@@ -60,11 +61,13 @@ export const LandingTeam: React.FC = () => {
         </div>
 
         <div className="lp-team-meta" aria-label="Team Metadata">
+          <IceCrystalAccent size={16} />
           <span>WINTER HACKS 2026</span>
           <span aria-hidden="true">·</span>
           <span>BUILD BROS</span>
           <span aria-hidden="true">·</span>
           <span>TEAM CODE: CBFR26</span>
+          <IceCrystalAccent size={16} />
         </div>
       </div>
     </section>

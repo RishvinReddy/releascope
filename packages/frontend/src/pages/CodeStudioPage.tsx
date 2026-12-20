@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import '../components/code-studio/code-studio.css';
+import { fetchAiStatus } from '../config/api';
 import { CodeStudioLayout } from '../components/code-studio/CodeStudioLayout';
 import { RepositoryExplorer } from '../components/code-studio/RepositoryExplorer';
 import { CodeEditorWorkspace } from '../components/code-studio/CodeEditorWorkspace';
@@ -54,9 +55,10 @@ export const CodeStudioPage: React.FC = () => {
   const [savingFile, setSavingFile] = useState<boolean>(false);
 
   // 5. AI Assistant & Analysis state
+  const [activeModel, setActiveModel] = useState<string>('qwen3.5:9b');
   const [loadingAi, setLoadingAi] = useState<boolean>(false);
   const [chatMessages, setChatMessages] = useState<
-    Array<{ id: string; role: 'user' | 'assistant'; content: string; timestamp: string }>
+    Array<{ id: string; role: 'user' | 'assistant'; content: string; timestamp: string; model?: string }>
   >([]);
   const [findings, setFindings] = useState<CodeStudioFinding[]>([]);
 
@@ -78,9 +80,16 @@ export const CodeStudioPage: React.FC = () => {
   // Active tab reference
   const activeTab = openTabs.find((t) => t.path === activeTabPath) || null;
 
-  // Load repositories on mount
+  // Load repositories and active AI model on mount
   useEffect(() => {
     let mounted = true;
+    fetchAiStatus()
+      .then((status) => {
+        if (mounted && status?.modelName) {
+          setActiveModel(status.modelName);
+        }
+      })
+      .catch(() => {});
     fetchAccessibleRepositories()
       .then((repos) => {
         if (!mounted) return;
@@ -315,7 +324,8 @@ export const CodeStudioPage: React.FC = () => {
             role: 'assistant',
             content: res.answer,
             timestamp: new Date().toLocaleTimeString(),
-            contextPath: activeTab.path
+            contextPath: activeTab.path,
+            model: res.model || activeModel
           }
         ]);
       } catch (err: any) {
@@ -506,6 +516,7 @@ export const CodeStudioPage: React.FC = () => {
     <CodeStudioLayout
       workspace={workspace}
       changeCount={changes.length}
+      activeModel={activeModel}
       explorerPanel={
         <RepositoryExplorer
           repositories={repositories}
@@ -548,6 +559,7 @@ export const CodeStudioPage: React.FC = () => {
       assistantPanel={
         <AiAssistantPanel
           activeTab={activeTab}
+          activeModel={activeModel}
           onExplainCode={handleExplainCode}
           onAnalyzeCode={handleAnalyzeCode}
           onGeneratePatch={handleGeneratePatch}

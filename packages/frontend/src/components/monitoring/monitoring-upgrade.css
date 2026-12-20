@@ -1,0 +1,122 @@
+/* Releascope Continuous Repository Monitor — Editorial Enterprise Upgrade */
+
+.aurora-monitoring-workspace {
+  gap: 18px !important;
+}
+
+.aurora-monitoring-workspace .monitoring-header-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E7E8EC !important;
+  border-radius: 14px !important;
+  padding: 24px 28px !important;
+  box-shadow: 0 2px 12px rgba(23, 32, 51, 0.03) !important;
+}
+
+.aurora-monitoring-workspace .monitoring-main-heading {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: clamp(23px, 2.5vw, 29px) !important;
+  color: #172033 !important;
+  letter-spacing: -0.015em !important;
+}
+
+.aurora-monitoring-workspace .monitoring-header-description {
+  font-family: "Times New Roman", Times, serif !important;
+  font-size: 15.5px !important;
+  color: #526077 !important;
+  margin-top: 6px !important;
+}
+
+.aurora-monitoring-workspace .summary-metric-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E7E8EC !important;
+  border-radius: 12px !important;
+  padding: 18px 20px !important;
+  box-shadow: 0 2px 8px rgba(23, 32, 51, 0.025) !important;
+}
+
+.aurora-monitoring-workspace .summary-metric-label {
+  font-family: "Courier New", Courier, monospace !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.07em !important;
+  color: #526077 !important;
+}
+
+.aurora-monitoring-workspace .summary-metric-val {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  margin: 4px 0 !important;
+}
+
+.aurora-monitoring-workspace .summary-metric-sub {
+  font-family: "Times New Roman", Times, serif !important;
+  font-size: 13.5px !important;
+  color: #526077 !important;
+}
+
+/* Activity Stream Cards — Clean Horizontal Layout */
+.aurora-monitoring-workspace .activity-stream-timeline {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  padding: 16px 20px 20px !important;
+}
+
+.aurora-monitoring-workspace .activity-event-card {
+  background: #F8F7F3 !important;
+  border: 1px solid #E7E8EC !important;
+  border-left: 4px solid #2563EB !important;
+  border-radius: 10px !important;
+  padding: 16px 20px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+
+.aurora-monitoring-workspace .activity-event-card:hover {
+  background: #FFFFFF !important;
+  border-color: #2563EB !important;
+}
+
+.aurora-monitoring-workspace .activity-card-top {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+.aurora-monitoring-workspace .event-repo-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-family: "Courier New", Courier, monospace !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #2563EB !important;
+}
+
+.aurora-monitoring-workspace .activity-card-msg {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 16.5px !important;
+  font-weight: 700 !important;
+  color: #172033 !important;
+  line-height: 1.4 !important;
+  margin: 0 !important;
+}
+
+.aurora-monitoring-workspace .activity-card-footer {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding-top: 8px !important;
+  border-top: 1px solid #E7E8EC !important;
+  font-family: "Courier New", Courier, monospace !important;
+  font-size: 12px !important;
+  color: #526077 !important;
+}

@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { ArrowRight, ShieldCheck, Layers, BookOpen, Cpu, Database, Lock } from 'lucide-react';
 import { useRouter } from '../../router/Router';
 import { InvestigationConsole } from './investigation/InvestigationConsole';
+import { WinterAtmosphere, WinterSnowDrifts } from './winter/WinterAtmosphere';
+import { WinterHorizonBand } from './winter/WinterSceneElements';
 
 export const LandingHero: React.FC = () => {
   const { navigate } = useRouter();
@@ -15,6 +17,7 @@ export const LandingHero: React.FC = () => {
 
   return (
     <section className="lp-hero-section" aria-label="Hero Section">
+      <WinterAtmosphere />
       <div className="lp-container">
         {/* Editorial Masthead Bar */}
         <motion.div
@@ -23,9 +26,9 @@ export const LandingHero: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28, ease: 'easeOut' }}
         >
-          <span>RELEASCOPE · RELEASE ASSURANCE</span>
+          <span>RELEASCOPE · WINTER EDITION</span>
           <span className="lp-hero-masthead-center">AI ASSISTS · EVIDENCE VALIDATES · ENGINEERS DECIDE</span>
-          <span>SQLITE WAL · LOCAL OLLAMA · GITHUB ACTIONS</span>
+          <span>WINTER HACKS 2026 · LOCAL OLLAMA · ENCRYPTED VAULT</span>
         </motion.div>
 
         <motion.div
@@ -51,12 +54,28 @@ export const LandingHero: React.FC = () => {
           <div className="lp-hero-ctas">
             <button
               type="button"
-              className="lp-btn-primary"
+              className="lp-btn-primary lp-ice-shimmer"
               onClick={() => navigate('/app')}
               aria-label="Explore Releascope"
             >
               <span>Explore Releascope</span>
               <ArrowRight size={15} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="lp-btn-secondary"
+              onClick={() => navigate('/app/ai-chat')}
+            >
+              <Cpu size={15} aria-hidden="true" />
+              <span>AI Command Center</span>
+            </button>
+            <button
+              type="button"
+              className="lp-btn-secondary"
+              onClick={() => navigate('/app/local-ai')}
+            >
+              <Database size={15} aria-hidden="true" />
+              <span>Model Hub</span>
             </button>
             <a
               href="#how-it-works"
@@ -66,6 +85,14 @@ export const LandingHero: React.FC = () => {
               <Layers size={15} aria-hidden="true" />
               <span>Explore the workflow</span>
             </a>
+            <button
+              type="button"
+              className="lp-btn-secondary"
+              onClick={() => navigate('/guide')}
+            >
+              <BookOpen size={15} aria-hidden="true" />
+              <span>User Guide</span>
+            </button>
             <button
               type="button"
               className="lp-btn-secondary"
@@ -94,16 +121,16 @@ export const LandingHero: React.FC = () => {
           <div className="lp-hero-pillar">
             <div className="lp-hero-pillar-top">
               <Cpu size={14} color="#2563EB" aria-hidden="true" />
-              <span>LOCAL QWEN2.5-CODER</span>
+              <span>LOCAL OLLAMA + MODEL HUB</span>
             </div>
-            <p>Directional diff grounding via Ollama with zero cloud LLM egress</p>
+            <p>Discover, pull, test &amp; route local models (e.g. qwen3.5:9b) with zero cloud LLM egress</p>
           </div>
           <div className="lp-hero-pillar">
             <div className="lp-hero-pillar-top">
               <Database size={14} color="#172033" aria-hidden="true" />
-              <span>SQLITE WAL + OPTIONAL S3</span>
+              <span>SQLITE WAL + ENCRYPTED VAULT</span>
             </div>
-            <p>Local persistence with optional SHA-256 + SSE-S3 archival</p>
+            <p>AES-256-GCM multi-token GitHub vault, local SQLite WAL &amp; optional SSE-S3 archival</p>
           </div>
           <div className="lp-hero-pillar">
             <div className="lp-hero-pillar-top">
@@ -116,6 +143,8 @@ export const LandingHero: React.FC = () => {
 
         <InvestigationConsole />
       </div>
+      <WinterHorizonBand />
+      <WinterSnowDrifts />
     </section>
   );
 };

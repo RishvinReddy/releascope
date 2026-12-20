@@ -9,7 +9,7 @@ export const LandingAiIntelligence: React.FC = () => {
           <div className="lp-eyebrow">Local AI Investigation</div>
           <h2 className="lp-section-title">AI Assists Investigation. Deterministic Analysis Establishes Evidence.</h2>
           <p className="lp-section-subtitle">
-            Repository code and diff analysis runs through a locally hosted Qwen2.5-Coder model via Ollama—no external cloud LLM provider is used for inference.
+            Repository code, multimodal screenshots, and diff analysis run through locally hosted Ollama models (such as Qwen 3.5 9B)—no external cloud LLM provider is used for inference.
           </p>
         </div>
 
@@ -36,8 +36,8 @@ export const LandingAiIntelligence: React.FC = () => {
                 <span className="lp-mono" style={{ color: 'var(--lp-accent)' }}>127.0.0.1:11434</span>
               </li>
               <li className="lp-spec-item">
-                <span>4. Qwen2.5-Coder:3B</span>
-                <span className="lp-mono" style={{ color: 'var(--lp-success)' }}>Advisory JSON output</span>
+                <span>4. Local Model Hub &amp; Qwen 3.5</span>
+                <span className="lp-mono" style={{ color: 'var(--lp-success)' }}>Validated JSON &amp; capability routing</span>
               </li>
             </ul>
           </div>

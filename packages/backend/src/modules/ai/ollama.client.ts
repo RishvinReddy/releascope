@@ -3,6 +3,7 @@ import { config } from '../../config.js';
 export interface OllamaChatMessage {
   role: 'system' | 'user' | 'assistant';
   content: string;
+  images?: string[];
 }
 
 export interface OllamaChatResponse {
@@ -154,6 +155,7 @@ export class OllamaClient {
       temperature?: number;
       timeoutMs?: number;
       numPredict?: number;
+      think?: boolean;
     }
   ): Promise<{
     content: string;
@@ -166,6 +168,7 @@ export class OllamaClient {
     const temperature = options?.temperature ?? 0.1;
     const timeout = options?.timeoutMs || this.timeoutMs;
     const numPredict = options?.numPredict ?? 512;
+    const think = options?.think ?? (model.toLowerCase().includes('qwen3') ? false : undefined);
 
     let attempt = 0;
     let lastError: Error | null = null;
@@ -184,6 +187,7 @@ export class OllamaClient {
             messages,
             format,
             stream: false,
+            ...(think !== undefined ? { think } : {}),
             options: {
               temperature,
               num_predict: numPredict
@@ -200,7 +204,7 @@ export class OllamaClient {
         }
 
         const data = (await res.json()) as OllamaChatResponse;
-        const content = data.message?.content || '';
+        const content = data.message?.content || (data.message as { thinking?: string } | undefined)?.thinking || '';
 
         return {
           content,

@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { GithubIcon } from '../common/Icons';
 import { useRouter } from '../../router/Router';
+import { OllamaRuntimeControl } from '../ai/OllamaRuntimeControl';
+import { GitHubTokenHeaderControl } from '../settings/GitHubTokenHeaderControl';
 
 export interface HeaderProps {
   health: HealthResponse | null;
@@ -81,6 +83,12 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       <div className="header-right">
+        {/* GitHub Token Vault Control */}
+        <GitHubTokenHeaderControl />
+
+        {/* Local Ollama Runtime Control */}
+        <OllamaRuntimeControl compact />
+
         {/* Rate limit badge with animated quota meter */}
         {rateLimit && (
           <div

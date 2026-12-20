@@ -22,13 +22,13 @@ const FEATURED_CAPABILITIES = [
     snippet: 'RULE: TEST_ASSERTION_ERROR · SEVERITY: HIGH · SPECIFICITY: 95/100'
   },
   {
-    category: 'LOCAL INFERENCE',
-    title: 'Local Qwen2.5-Coder Investigation via Ollama',
+    category: 'LOCAL INFERENCE & MODEL HUB',
+    title: 'Local Ollama Orchestration & In-App Model Hub',
     icon: <Cpu size={18} aria-hidden="true" />,
     status: 'Implemented',
     description:
-      'Routes sanitized commit diffs and deterministic findings to locally hosted Qwen2.5-Coder:3B using directional (-) deleted vs (+) added diff grounding.',
-    snippet: 'OLLAMA_ENDPOINT: 127.0.0.1:11434 · QUEUE_BOUND: 50 · CLOUD_LLM_EGRESS: NONE'
+      'Routes sanitized diffs, multimodal PNG screenshots, and repository Q&A to local Ollama (qwen3.5:9b) with built-in model discovery, native streaming pull, and hardware suitability checks.',
+    snippet: 'OLLAMA: 127.0.0.1:11434 · MULTIMODAL + CODE · CLOUD_LLM_EGRESS: NONE'
   }
 ];
 
@@ -80,6 +80,22 @@ const CAPABILITIES = [
     status: 'Optional S3',
     description:
       'Persists analysis history in local SQLite WAL and optionally archives SHA-256-hashed JSON bundles to Amazon S3 with AES256 encryption (no WORM lock).'
+  },
+  {
+    category: 'CONVERSATIONAL INTELLIGENCE',
+    title: 'AI Command Center 2.0',
+    icon: <Cpu size={18} aria-hidden="true" />,
+    status: 'Implemented',
+    description:
+      '5 operating scopes (Single Repo, Multi-Repo, Entire GitHub, Workflow, PR Review), saved workspaces, and PNG/log/code attachments grounded in live evidence.'
+  },
+  {
+    category: 'CREDENTIAL SECURITY',
+    title: 'Encrypted GitHub Token Vault',
+    icon: <ShieldCheck size={18} aria-hidden="true" />,
+    status: 'Implemented',
+    description:
+      'AES-256-GCM backend token vault supporting Fine-Grained & Classic PAT history, instant switching, rate-limit failover, and multi-account repository aggregation.'
   }
 ];
 
@@ -100,7 +116,12 @@ export const LandingFeatures: React.FC = () => {
           {FEATURED_CAPABILITIES.map((cap, idx) => (
             <motion.article
               key={cap.title}
-              className="lp-card-featured"
+              className="lp-card-featured lp-magnetic-frost"
+              onPointerMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+                e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+              }}
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}

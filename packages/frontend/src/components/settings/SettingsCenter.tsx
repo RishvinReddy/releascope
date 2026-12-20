@@ -22,6 +22,7 @@ import {
   updateMonitoringSettings,
   triggerMonitoringSync,
   fetchAiStatus,
+  fetchAiRuntimeMetrics,
   fetchDiagnosticRulesRegistry,
   fetchAwsStatus,
   fetchSecuritySettings,
@@ -30,6 +31,7 @@ import {
   fetchDiagnosticsSummary,
   API_BASE_URL,
   type SettingsOverviewResponse,
+  type AiRuntimeMetricsResponse,
   type MonitoringSettingsResponse,
   type DiagnosticRulesRegistryResponse,
   type SecuritySettingsResponse,
@@ -39,6 +41,7 @@ import {
 } from '../../config/api';
 import type { AiStatusResponse, AwsEvidenceVaultStatus, GitHubConnectionResponse } from '@deploypulse/shared';
 import { DemoScenarioAction } from '../demo/DemoScenarioAction';
+import { GitHubTokenManager } from './GitHubTokenManager';
 import './settings-center.css';
 
 type SettingsSectionId =
@@ -90,6 +93,7 @@ export const SettingsCenter: React.FC = () => {
 
   // AI state
   const [aiStatus, setAiStatus] = useState<AiStatusResponse | null>(null);
+  const [aiRuntimeMetrics, setAiRuntimeMetrics] = useState<AiRuntimeMetricsResponse | null>(null);
   const [aiTesting, setAiTesting] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
 
@@ -222,8 +226,12 @@ export const SettingsCenter: React.FC = () => {
     setAiTesting(true);
     setAiError(null);
     try {
-      const res = await fetchAiStatus();
+      const [res, metrics] = await Promise.all([
+        fetchAiStatus(),
+        fetchAiRuntimeMetrics().catch(() => null)
+      ]);
       setAiStatus(res);
+      if (metrics) setAiRuntimeMetrics(metrics);
     } catch (err: unknown) {
       setAiError(err instanceof Error ? err.message : 'Failed to reach AI status endpoint.');
     } finally {
@@ -395,8 +403,11 @@ export const SettingsCenter: React.FC = () => {
             <div>
               <h2 className="sc-panel-title">GitHub Integration</h2>
               <p className="sc-panel-desc">
-                GitHub tokens are managed server-side via environment configuration (`GITHUB_TOKEN`) and are never returned to the browser.
+                Paste, save, switch, and pool Fine-Grained or Classic GitHub PATs directly in the encrypted backend vault (or fall back to `.env` `GITHUB_TOKEN`). Raw tokens are never returned to the browser.
               </p>
+              <div style={{ marginBottom: 18 }}>
+                <GitHubTokenManager onChanged={() => void handleTestGitHub()} />
+              </div>
 
               <div className="sc-form-row">
                 <button type="button" className="sc-btn sc-btn-primary" onClick={() => void handleTestGitHub()} disabled={githubTesting}>
@@ -515,6 +526,30 @@ export const SettingsCenter: React.FC = () => {
                       {aiStatus.queue.pendingJobs} pending · {aiStatus.queue.runningJobs} running · {aiStatus.queue.completedJobs} completed
                     </span>
                   </div>
+                  {aiRuntimeMetrics && (
+                    <>
+                      <div className="sc-card">
+                        <span className="sc-card-label">Latency &amp; Timeouts</span>
+                        <span className="sc-card-value">
+                          {aiRuntimeMetrics.lastLatencyMs !== null ? `${aiRuntimeMetrics.lastLatencyMs}ms` : 'N/A'} · {aiRuntimeMetrics.timeoutCount} timeout(s)
+                        </span>
+                        <span className="sc-card-label">Total Requests: {aiRuntimeMetrics.totalRequests}</span>
+                      </div>
+                      <div className="sc-card">
+                        <span className="sc-card-label">Last Inference</span>
+                        <span className="sc-card-value">
+                          {aiRuntimeMetrics.lastSuccessfulInferenceAt
+                            ? `Success: ${new Date(aiRuntimeMetrics.lastSuccessfulInferenceAt).toLocaleTimeString()}`
+                            : 'No successful inference yet'}
+                        </span>
+                        {aiRuntimeMetrics.lastFailureMessage && (
+                          <span className="sc-card-label" style={{ color: '#B91C1C' }}>
+                            Last Failure: {aiRuntimeMetrics.lastFailureMessage}
+                          </span>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
             </div>

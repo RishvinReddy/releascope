@@ -1,5 +1,6 @@
 import type Database from 'better-sqlite3';
 import { getDatabase } from '../../database/database.js';
+import { config } from '../../config.js';
 
 export interface CodeWorkspaceRecord {
   id: string;
@@ -207,7 +208,8 @@ export class CodeStudioRepository {
     sessionType: string,
     targetFile: string | null,
     summary: string,
-    findingsCount: number
+    findingsCount: number,
+    modelName?: string
   ): void {
     this.db
       .prepare(
@@ -218,7 +220,7 @@ export class CodeStudioRepository {
         workspaceId,
         sessionType,
         targetFile,
-        'qwen2.5-coder:3b',
+        modelName || config.ollamaModel || 'qwen3.5:9b',
         'COMPLETED',
         summary,
         findingsCount,

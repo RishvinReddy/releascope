@@ -43,6 +43,7 @@ import {
   CheckCircle2,
   AlertTriangle
 } from 'lucide-react';
+import './monitoring-upgrade.css';
 
 export interface MonitoringViewProps {
   onInspectRepo: (owner: string, repo: string) => void;
@@ -419,7 +420,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({ onInspectRepo })
               <h1 className="monitoring-main-heading">Continuous Repository Monitor</h1>
             </div>
             <p className="monitoring-header-description">
-              Account: <strong className="mono-text">{connection?.authenticatedUser || 'YashwanthNavari'}</strong> · Autonomous 30-second commit detection and multi-branch indexing via GitHub API
+              Account: <strong className="mono-text">{connection?.authenticatedUser || 'Not connected'}</strong> · Autonomous {status?.pollIntervalSeconds || 30}-second commit detection and multi-branch indexing via GitHub API
             </p>
           </div>
 
@@ -448,7 +449,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({ onInspectRepo })
                 <AnimatedCounter value={status.monitoredCount} /> / {status.totalRepositories} active
               </>
             ) : (
-              '36 / 36 active'
+              '0 / 0 active'
             )}
           </div>
           <span className="summary-metric-sub">Multi-branch commit tracking</span>

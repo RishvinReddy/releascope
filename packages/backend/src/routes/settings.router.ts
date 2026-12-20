@@ -6,6 +6,7 @@ import { repositoryMonitorService } from '../services/monitoring/repository.moni
 import { aiService } from '../modules/ai/ai.service.js';
 import { s3EvidenceService } from '../services/aws/s3-evidence.service.js';
 import { ALL_ANALYSIS_RULES } from '../services/analyzer/rules/index.js';
+import { githubTokenVaultService } from '../services/github/github-token-vault.service.js';
 import { AppError } from '../middleware/errorHandler.js';
 
 const UpdateMonitoringSettingsSchema = z.object({
@@ -79,7 +80,7 @@ export function createSettingsRouter(): Router {
           journalMode: 'WAL'
         },
         github: {
-          tokenConfigured: Boolean(config.githubToken),
+          tokenConfigured: Boolean(githubTokenVaultService.getActivePlaintextToken()),
           configuredUsername: config.githubUsername || null
         },
         monitoring: {
@@ -129,7 +130,7 @@ export function createSettingsRouter(): Router {
         lastSyncAt: status.lastSyncAt,
         monitoredReposCount: status.monitoredCount,
         totalReposCount: status.totalRepositories,
-        tokenConfigured: Boolean(config.githubToken)
+        tokenConfigured: Boolean(githubTokenVaultService.getActivePlaintextToken())
       });
     } catch (err) {
       next(err);
@@ -300,7 +301,7 @@ export function createSettingsRouter(): Router {
         environment: config.nodeEnv,
         checks: {
           database: dbHealthy ? 'HEALTHY' : 'ERROR',
-          githubTokenConfigured: Boolean(config.githubToken),
+          githubTokenConfigured: Boolean(githubTokenVaultService.getActivePlaintextToken()),
           monitoringRunning: monitorStatus.isRunning,
           ollamaRuntime: aiStatus.runtimeAvailable ? 'HEALTHY' : 'UNAVAILABLE',
           ollamaModel: aiStatus.modelAvailable ? 'HEALTHY' : 'UNAVAILABLE',
@@ -308,6 +309,77 @@ export function createSettingsRouter(): Router {
         },
         registeredRulesCount: ALL_ANALYSIS_RULES.length
       });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // GitHub Token Vault — Encrypted Frontend Token Placement, History, Switching & Multi-Token Pool
+  router.get('/settings/github-tokens', (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const tokens = githubTokenVaultService.listTokens();
+      res.json({
+        tokens,
+        envTokenConfigured: Boolean(config.githubToken),
+        activeTokenId: tokens.find((t) => t.isActive)?.id || (config.githubToken ? 'env_fallback' : null),
+        multiPoolCount: tokens.filter((t) => t.isMultiEnabled && t.status !== 'INVALID').length + (config.githubToken ? 1 : 0)
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/settings/github-tokens', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const token = await githubTokenVaultService.saveToken({
+        token: req.body?.token,
+        label: req.body?.label,
+        activate: req.body?.activate,
+        multiEnabled: req.body?.multiEnabled
+      });
+      res.status(201).json({ token });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/settings/github-tokens/:id/activate', (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const token = githubTokenVaultService.activateToken(req.params.id);
+      res.json({ token });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.patch('/settings/github-tokens/:id', (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const token = githubTokenVaultService.updateToken(req.params.id, {
+        label: req.body?.label,
+        isMultiEnabled: req.body?.isMultiEnabled
+      });
+      res.json({ token });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/settings/github-tokens/:id/verify', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const token = await githubTokenVaultService.verifySavedToken(req.params.id);
+      res.json({ token });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.delete('/settings/github-tokens/:id', (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const deleted = githubTokenVaultService.deleteToken(req.params.id);
+      if (!deleted) {
+        return next(new AppError(`Token '${req.params.id}' not found.`, 404, 'TOKEN_NOT_FOUND'));
+      }
+      res.json({ success: true });
     } catch (err) {
       next(err);
     }

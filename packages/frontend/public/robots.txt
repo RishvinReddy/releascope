@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Allow: /guide
+Allow: /guide/
+Allow: /journal
+Allow: /team/
+Disallow: /app/
+Disallow: /api/

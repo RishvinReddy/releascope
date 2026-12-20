@@ -2,7 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import type { WorkflowRun, AnalysisResult } from '@deploypulse/shared';
 import { useWorkflowJobs } from '../../hooks/useWorkflowJobs';
-import { analyzeWorkflowRun } from '../../config/api';
+import {
+  analyzeWorkflowRun,
+  runIncidentIntelligence,
+  runReleaseReadinessAdvisor,
+  type AiOrchestrationEnvelope,
+  type IncidentIntelligenceData,
+  type ReleaseReadinessData
+} from '../../config/api';
+import { AiAdvisoryCard } from '../ai/AiAdvisoryCard';
 import { StatusBadge } from '../common/StatusBadge';
 import { JobCard } from './JobCard';
 import { LoadingSkeleton } from '../common/LoadingSkeleton';
@@ -35,6 +43,10 @@ export const WorkflowDetails: React.FC<WorkflowDetailsProps> = ({
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [analyses, setAnalyses] = useState<AnalysisResult[]>([]);
+  const [aiIncidentLoading, setAiIncidentLoading] = useState(false);
+  const [aiIncident, setAiIncident] = useState<AiOrchestrationEnvelope<IncidentIntelligenceData> | null>(null);
+  const [aiReadinessLoading, setAiReadinessLoading] = useState(false);
+  const [aiReadiness, setAiReadiness] = useState<AiOrchestrationEnvelope<ReleaseReadinessData> | null>(null);
 
   useEffect(() => {
     loadJobs(owner, repo, run.id);
@@ -59,6 +71,66 @@ export const WorkflowDetails: React.FC<WorkflowDetailsProps> = ({
       setAnalysisError(err instanceof Error ? err.message : 'Failure analysis failed');
     } finally {
       setAnalyzing(false);
+    }
+  };
+
+  const handleAiIncident = async () => {
+    setAiIncidentLoading(true);
+    try {
+      const primary = analyses[0];
+      const res = await runIncidentIntelligence({
+        owner,
+        repo,
+        runId: run.id,
+        workflowName: run.name,
+        jobName: primary?.jobName || jobs.find((j) => j.conclusion === 'failure')?.name,
+        analysisId: primary?.id,
+        logExcerpt: primary?.summary || `Workflow ${run.name} concluded with ${run.conclusion || run.status}.`
+      });
+      setAiIncident(res);
+    } catch (err: unknown) {
+      setAiIncident({
+        capability: 'incident-intelligence',
+        aiGenerated: true,
+        advisoryOnly: true,
+        model: '',
+        generatedAt: new Date().toISOString(),
+        latencyMs: 0,
+        status: 'OLLAMA_UNAVAILABLE',
+        data: null,
+        error: err instanceof Error ? err.message : 'AI Incident Intelligence request failed.'
+      });
+    } finally {
+      setAiIncidentLoading(false);
+    }
+  };
+
+  const handleAiReadiness = async () => {
+    setAiReadinessLoading(true);
+    try {
+      const primary = analyses[0];
+      const res = await runReleaseReadinessAdvisor({
+        owner,
+        repo,
+        ciStatus: (run.conclusion || run.status || 'UNKNOWN').toUpperCase(),
+        policyDecision: run.conclusion === 'failure' ? 'BLOCKED' : 'PENDING_REVIEW',
+        analysisId: primary?.id
+      });
+      setAiReadiness(res);
+    } catch (err: unknown) {
+      setAiReadiness({
+        capability: 'release-readiness',
+        aiGenerated: true,
+        advisoryOnly: true,
+        model: '',
+        generatedAt: new Date().toISOString(),
+        latencyMs: 0,
+        status: 'OLLAMA_UNAVAILABLE',
+        data: null,
+        error: err instanceof Error ? err.message : 'Release Readiness Advisor request failed.'
+      });
+    } finally {
+      setAiReadinessLoading(false);
     }
   };
 
@@ -168,6 +240,24 @@ export const WorkflowDetails: React.FC<WorkflowDetailsProps> = ({
                 Analyze Failure
               </MotionButton>
 
+              <MotionButton
+                variant="secondary"
+                size="md"
+                onClick={() => void handleAiIncident()}
+                disabled={aiIncidentLoading}
+              >
+                {aiIncidentLoading ? 'Investigating...' : 'AI Incident Intelligence'}
+              </MotionButton>
+
+              <MotionButton
+                variant="secondary"
+                size="md"
+                onClick={() => void handleAiReadiness()}
+                disabled={aiReadinessLoading}
+              >
+                {aiReadinessLoading ? 'Evaluating...' : 'Explain Release Decision'}
+              </MotionButton>
+
               <a
                 href={run.htmlUrl}
                 target="_blank"
@@ -178,6 +268,53 @@ export const WorkflowDetails: React.FC<WorkflowDetailsProps> = ({
                 <ExternalLink size={12} strokeWidth={2} />
               </a>
             </div>
+
+            <AiAdvisoryCard
+              title="AI Incident Intelligence"
+              envelope={aiIncident}
+              loading={aiIncidentLoading}
+              onRegenerate={() => void handleAiIncident()}
+            >
+              {(data) => (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14.5 }}>
+                  <div><strong>Incident Summary:</strong> {data.incidentSummary}</div>
+                  <div><strong>Probable Root Cause ({data.confidence}):</strong> {data.probableRootCause}</div>
+                  <div><strong>Affected Component:</strong> <code>{data.affectedComponent}</code> · <strong>Classification:</strong> <code>{data.failureClassification}</code></div>
+                  <div><strong>Suggested Remediation:</strong> {data.suggestedRemediation}</div>
+                  {data.investigationSteps.length > 0 && (
+                    <div>
+                      <strong>Investigation Steps:</strong>
+                      <ol style={{ margin: '4px 0 0 18px' }}>
+                        {data.investigationSteps.map((s, i) => <li key={i}>{s}</li>)}
+                      </ol>
+                    </div>
+                  )}
+                  <div style={{ fontSize: 13, color: '#526077' }}><strong>Uncertainty:</strong> {data.uncertaintyNote}</div>
+                </div>
+              )}
+            </AiAdvisoryCard>
+
+            <AiAdvisoryCard
+              title="AI Release Readiness Advisor"
+              envelope={aiReadiness}
+              loading={aiReadinessLoading}
+              onRegenerate={() => void handleAiReadiness()}
+            >
+              {(data) => (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14.5 }}>
+                  <div><strong>Release Summary:</strong> {data.releaseSummary}</div>
+                  {data.blockingConditions.length > 0 && (
+                    <div><strong>Blocking Conditions:</strong> {data.blockingConditions.join(' · ')}</div>
+                  )}
+                  {data.missingValidation.length > 0 && (
+                    <div><strong>Missing Validation:</strong> {data.missingValidation.join(' · ')}</div>
+                  )}
+                  {data.recommendedNextSteps.length > 0 && (
+                    <div><strong>Recommended Next Steps:</strong> {data.recommendedNextSteps.join(' · ')}</div>
+                  )}
+                </div>
+              )}
+            </AiAdvisoryCard>
 
             {/* Analysis Loading */}
             {analyzing && (

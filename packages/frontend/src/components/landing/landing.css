@@ -10,12 +10,17 @@
   --font-body: "Times New Roman", Times, serif;
   --font-mono: "Courier New", Courier, monospace;
 
-  --lp-bg: #F8F7F3;
+  --lp-bg: #F1F7FC;
+  --lp-arctic-bg: #F1F7FC;
+  --lp-frost-blue: #E6F2FB;
+  --lp-ice-cyan: #7DD3FC;
+  --lp-silver-frost: #CBD5E1;
+  --lp-frost-border: #D6E6F7;
   --lp-surface: #FFFFFF;
-  --lp-surface-secondary: #F3F5F8;
+  --lp-surface-secondary: #EBF3FB;
   --lp-text-primary: #172033;
   --lp-text-secondary: #4B5565;
-  --lp-text-muted: #6B7586;
+  --lp-text-muted: #64748B;
   --lp-accent: #2563EB;
   --lp-accent-hover: #1D4ED8;
   --lp-accent-soft: rgba(37, 99, 235, 0.08);
@@ -25,8 +30,8 @@
   --lp-warning-soft: rgba(180, 83, 9, 0.1);
   --lp-danger: #DC2626;
   --lp-danger-soft: rgba(220, 38, 38, 0.09);
-  --lp-border: #E7E8EC;
-  --lp-border-strong: #D9DEE7;
+  --lp-border: #DCE7F5;
+  --lp-border-strong: #C5D7EE;
   --lp-dark-contrast: #111827;
   --lp-shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.04);
   --lp-shadow-md: 0 8px 24px -6px rgba(23, 32, 51, 0.07), 0 2px 6px -1px rgba(23, 32, 51, 0.03);
@@ -80,7 +85,7 @@
 }
 
 .lp-section-white {
-  background-color: var(--lp-surface);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F9FCFF 100%);
 }
 
 .lp-section-header {
@@ -1584,4 +1589,134 @@
 
 .lp-profile-avatar-img {
   object-fit: cover;
+}
+
+/* Editorial Polish & Micro-Transitions */
+.lp-hero-pillar,
+.lp-card,
+.lp-card-featured {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.22s ease;
+}
+
+.lp-hero-pillar:hover,
+.lp-card:hover,
+.lp-card-featured:hover {
+  transform: translateY(-2px);
+  border-color: #CBD5E1;
+  box-shadow: 0 12px 28px rgba(23, 32, 51, 0.06);
+}
+
+.lp-card-featured {
+  border-top: 3px solid var(--lp-accent);
+}
+
+.lp-btn-primary,
+.lp-btn-secondary {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.lp-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+}
+
+.lp-btn-secondary:hover {
+  transform: translateY(-1px);
+  border-color: #94A3B8;
+}
+
+/* ==============================================================================
+   Arctic Engineering — Winter Edition Atmosphere
+   ============================================================================== */
+.lp-hero-section {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 420px at 15% 0%, rgba(125, 211, 252, 0.16), transparent 60%),
+    radial-gradient(760px 380px at 88% 8%, rgba(37, 99, 235, 0.08), transparent 60%),
+    linear-gradient(180deg, var(--lp-arctic-bg) 0%, #FFFFFF 62%, var(--lp-bg) 100%);
+}
+
+.lp-hero-section > .lp-container {
+  position: relative;
+  z-index: 2;
+}
+
+.lp-winter-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.lp-snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(186, 230, 253, 0.65) 100%);
+  box-shadow: 0 0 6px rgba(125, 211, 252, 0.35);
+  opacity: 0.55;
+  animation: lp-snowfall linear infinite;
+  will-change: transform;
+}
+
+@keyframes lp-snowfall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.6;
+  }
+  90% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(24px, 760px, 0);
+    opacity: 0;
+  }
+}
+
+.lp-navbar {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom-color: var(--lp-frost-border);
+}
+
+.lp-hero-pillar {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-color: var(--lp-frost-border);
+}
+
+.lp-cta-arctic {
+  background:
+    radial-gradient(600px 260px at 50% 0%, rgba(125, 211, 252, 0.16), transparent 70%),
+    linear-gradient(180deg, #FFFFFF 0%, #F1F7FC 100%);
+  border: 1px solid var(--lp-frost-border);
+  box-shadow: 0 18px 42px -16px rgba(37, 99, 235, 0.14);
+}
+
+@media (max-width: 768px) {
+  .lp-snowflake:nth-child(n + 10) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-winter-snow {
+    display: none;
+  }
+  .lp-hero-pillar,
+  .lp-card,
+  .lp-card-featured,
+  .lp-btn-primary,
+  .lp-btn-secondary {
+    transition: none;
+  }
 }

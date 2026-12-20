@@ -20,6 +20,8 @@ import { MonitoringView } from './components/monitoring/MonitoringView';
 import { OverviewView } from './components/dashboard/OverviewView';
 import { HistoryView } from './components/history/HistoryView';
 import { AiIntelligenceView } from './components/ai/AiIntelligenceView';
+import { AiCommandCenterPage } from './components/ai-chat/AiCommandCenterPage';
+import { LocalAiHubPage } from './components/local-ai/LocalAiHubPage';
 import { DemoScenarioAction } from './components/demo/DemoScenarioAction';
 import { SettingsCenter } from './components/settings/SettingsCenter';
 import { DiagnosticRulesPage } from './components/diagnostics/DiagnosticRulesPage';
@@ -158,6 +160,32 @@ export const App: React.FC = () => {
             className="workspace-motion-wrapper"
           >
             <AiIntelligenceView />
+          </motion.div>
+        )}
+
+        {activeTab === 'ai-chat' && (
+          <motion.div
+            key="ai-chat"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="workspace-motion-wrapper"
+          >
+            <AiCommandCenterPage />
+          </motion.div>
+        )}
+
+        {activeTab === 'local-ai' && (
+          <motion.div
+            key="local-ai"
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="workspace-motion-wrapper"
+          >
+            <LocalAiHubPage />
           </motion.div>
         )}
 

@@ -13,7 +13,8 @@ import type {
   AiCommitAnalysis,
   AiFinding,
   AiAnalysisJob,
-  AwsEvidenceVaultStatus
+  AwsEvidenceVaultStatus,
+  GitHubRepositoryItem
 } from '@deploypulse/shared';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
@@ -517,5 +518,765 @@ export async function stopOllamaRuntime(): Promise<OllamaStopResponse> {
   });
 }
 
+export interface AiOrchestrationEnvelope<T> {
+  capability: string;
+  aiGenerated: true;
+  advisoryOnly: true;
+  model: string;
+  generatedAt: string;
+  latencyMs: number;
+  status:
+    | 'COMPLETED'
+    | 'OLLAMA_UNAVAILABLE'
+    | 'MODEL_NOT_INSTALLED'
+    | 'INFERENCE_TIMEOUT'
+    | 'INVALID_OUTPUT'
+    | 'MISSING_EVIDENCE';
+  data: T | null;
+  error?: string;
+  ungroundedReferencesRemoved?: number;
+}
 
+export interface AiRuntimeMetricsResponse {
+  daemonAvailable: boolean;
+  modelName: string;
+  modelAvailable: boolean;
+  availableModels: string[];
+  lastSuccessfulInferenceAt: string | null;
+  lastFailureAt: string | null;
+  lastFailureMessage: string | null;
+  lastLatencyMs: number | null;
+  timeoutCount: number;
+  totalRequests: number;
+  queue: {
+    pendingJobs: number;
+    runningJobs: number;
+    completedJobs: number;
+    failedJobs: number;
+  };
+}
 
+export interface IncidentIntelligenceData {
+  incidentSummary: string;
+  probableRootCause: string;
+  affectedComponent: string;
+  failureClassification: string;
+  evidenceReferences: string[];
+  investigationSteps: string[];
+  suggestedRemediation: string;
+  confidence: 'HIGH' | 'MEDIUM' | 'LOW';
+  uncertaintyNote: string;
+}
+
+export interface ChangeRiskData {
+  riskLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  riskRationale: string;
+  affectedFiles: string[];
+  securitySensitivities: string[];
+  evidenceReferences: string[];
+  recommendedTests: string[];
+  reviewChecklist: string[];
+}
+
+export interface ReleaseReadinessData {
+  releaseSummary: string;
+  verifiedEvidence: string[];
+  blockingConditions: string[];
+  nonBlockingWarnings: string[];
+  missingValidation: string[];
+  recommendedNextSteps: string[];
+}
+
+export interface ReleaseNotesData {
+  title: string;
+  audience: 'technical' | 'user-facing';
+  markdown: string;
+  breakingChanges: string[];
+  bugFixes: string[];
+  securityChanges: string[];
+  sourceReferences: string[];
+}
+
+export interface RepositoryQaData {
+  answer: string;
+  evidenceReferences: string[];
+  uncertainty: string;
+  followUpSuggestions: string[];
+}
+
+export async function fetchAiRuntimeMetrics(): Promise<AiRuntimeMetricsResponse> {
+  return request<AiRuntimeMetricsResponse>('/ai/intelligence/runtime');
+}
+
+export async function runIncidentIntelligence(payload: {
+  owner?: string;
+  repo?: string;
+  runId?: number;
+  workflowName?: string;
+  jobName?: string;
+  logExcerpt?: string;
+  analysisId?: string;
+}): Promise<AiOrchestrationEnvelope<IncidentIntelligenceData>> {
+  return request('/ai/intelligence/incident', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function runChangeRiskAssessment(payload: {
+  owner?: string;
+  repo?: string;
+  commitSha?: string;
+  branch?: string;
+  commitMessage?: string;
+}): Promise<AiOrchestrationEnvelope<ChangeRiskData>> {
+  return request('/ai/intelligence/change-risk', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function runReleaseReadinessAdvisor(payload: {
+  owner?: string;
+  repo?: string;
+  ciStatus?: string;
+  policyDecision?: string;
+  analysisId?: string;
+}): Promise<AiOrchestrationEnvelope<ReleaseReadinessData>> {
+  return request('/ai/intelligence/release-readiness', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function generateAiReleaseNotes(payload: {
+  owner?: string;
+  repo?: string;
+  audience?: 'technical' | 'user-facing';
+}): Promise<AiOrchestrationEnvelope<ReleaseNotesData>> {
+  return request('/ai/intelligence/release-notes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function askRepositoryIntelligence(payload: {
+  question: string;
+  owner?: string;
+  repo?: string;
+}): Promise<AiOrchestrationEnvelope<RepositoryQaData>> {
+  return request('/ai/intelligence/repository-qa', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+export type ChatContextType =
+  | 'general'
+  | 'repository'
+  | 'branch'
+  | 'workflow_run'
+  | 'commit'
+  | 'analysis';
+
+export interface AiChatConversation {
+  id: string;
+  title: string;
+  contextType: ChatContextType;
+  contextId: string | null;
+  contextLabel: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AiChatAttachmentPayload {
+  name: string;
+  mimeType: string;
+  kind: 'image' | 'text' | 'binary';
+  sizeBytes: number;
+  content: string;
+}
+
+export interface AiChatMessage {
+  id: string;
+  conversationId: string;
+  role: 'user' | 'assistant';
+  content: string;
+  model: string | null;
+  status: string;
+  metadata: {
+    advisoryOnly: true;
+    aiGenerated?: boolean;
+    groundingMode: 'general' | 'repository_evidence';
+    evidenceReferences: string[];
+    suggestedActions: Array<{ label: string; route: string }>;
+    latencyMs?: number;
+    uncertainty?: string;
+    error?: string;
+    attachments?: Array<{
+      name: string;
+      mimeType: string;
+      kind: 'image' | 'text' | 'binary';
+      sizeBytes: number;
+    }>;
+    coverage?: {
+      scopeMode: string;
+      discoveredRepos: number;
+      analyzedRepos: number;
+      skippedRepos: number;
+      unavailableRepos: Array<{ fullName: string; reason: string }>;
+      lastRefreshedAt: string;
+      source: string;
+    };
+  } | null;
+  createdAt: string;
+}
+
+export interface AiChatContextOptions {
+  repositories: Array<{ fullName: string; defaultBranch: string }>;
+  analyses: Array<{ id: string; label: string; category: string; severity: string }>;
+  commits: Array<{ sha: string; repoFullName: string; title: string; status: string }>;
+}
+
+export async function fetchAiChatRuntime(): Promise<AiRuntimeMetricsResponse> {
+  return request<AiRuntimeMetricsResponse>('/ai/chat/runtime');
+}
+
+export async function fetchAiChatContextOptions(): Promise<AiChatContextOptions> {
+  return request<AiChatContextOptions>('/ai/chat/context-options');
+}
+
+export async function fetchAiChatConversations(): Promise<{ conversations: AiChatConversation[] }> {
+  return request('/ai/chat/conversations');
+}
+
+export async function createAiChatConversation(payload: {
+  title?: string;
+  contextType?: ChatContextType;
+  contextId?: string | null;
+}): Promise<{ conversation: AiChatConversation }> {
+  return request('/ai/chat/conversations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function fetchAiChatConversation(
+  id: string
+): Promise<{ conversation: AiChatConversation; messages: AiChatMessage[] }> {
+  return request(`/ai/chat/conversations/${encodeURIComponent(id)}`);
+}
+
+export async function deleteAiChatConversation(id: string): Promise<{ success: boolean }> {
+  return request(`/ai/chat/conversations/${encodeURIComponent(id)}`, {
+    method: 'DELETE'
+  });
+}
+
+export type WorkspaceScopeMode =
+  | 'single_repo'
+  | 'multi_repo'
+  | 'entire_github'
+  | 'workflow_investigation'
+  | 'pr_change_review';
+
+export interface WorkspacePreferences {
+  contextDepth: 'metadata' | 'workflows' | 'commits_prs' | 'expanded';
+  timeRange: '24h' | '7d' | '30d' | '90d';
+  analysisFocus: 'reliability' | 'security' | 'code_quality' | 'ci_cd' | 'release_readiness' | 'general';
+  evidenceMode: 'concise' | 'detailed' | 'report';
+  selectedModel?: string;
+}
+
+export interface AiWorkspace {
+  id: string;
+  name: string;
+  scopeMode: WorkspaceScopeMode;
+  selectedRepos: string[];
+  pinnedRepos: string[];
+  branchByRepo: Record<string, string>;
+  preferences: WorkspacePreferences;
+  createdAt: string;
+  updatedAt: string;
+  lastUsedAt: string;
+}
+
+export interface GitHubCapabilityStatus {
+  id: string;
+  label: string;
+  requiredPermission: string;
+  status: 'AVAILABLE' | 'INSUFFICIENT_PERMISSION' | 'NOT_CONFIGURED' | 'NOT_SUPPORTED' | 'TEMPORARILY_UNAVAILABLE';
+  detail: string;
+}
+
+export interface GitHubWorkspaceInventory {
+  connected: boolean;
+  authenticatedUser: string | null;
+  tokenType: string;
+  source: 'github_live' | 'local_cache' | 'unconfigured';
+  page: number;
+  perPage: number;
+  totalCount: number;
+  hasNextPage: boolean;
+  repositories: GitHubRepositoryItem[];
+  capabilities: GitHubCapabilityStatus[];
+  rateLimit: { remaining: number; limit: number; reset: number } | null;
+  error?: string;
+}
+
+export async function fetchGitHubWorkspaceInventory(params?: {
+  page?: number;
+  perPage?: number;
+  all?: boolean;
+  search?: string;
+  visibility?: 'all' | 'public' | 'private' | 'internal';
+  owner?: string;
+  archived?: 'all' | 'active' | 'archived';
+}): Promise<GitHubWorkspaceInventory> {
+  const qs = new URLSearchParams();
+  if (params?.page) qs.set('page', String(params.page));
+  if (params?.perPage) qs.set('perPage', String(params.perPage));
+  if (params?.all) qs.set('all', 'true');
+  if (params?.search) qs.set('search', params.search);
+  if (params?.visibility && params.visibility !== 'all') qs.set('visibility', params.visibility);
+  if (params?.owner) qs.set('owner', params.owner);
+  if (params?.archived && params.archived !== 'all') qs.set('archived', params.archived);
+  const query = qs.toString();
+  return request<GitHubWorkspaceInventory>(`/ai/chat/github/inventory${query ? `?${query}` : ''}`);
+}
+
+export async function fetchAiWorkspaces(): Promise<{ workspaces: AiWorkspace[] }> {
+  return request('/ai/chat/workspaces');
+}
+
+export async function createAiWorkspace(payload: {
+  name: string;
+  scopeMode: WorkspaceScopeMode;
+  selectedRepos: string[];
+  pinnedRepos?: string[];
+  branchByRepo?: Record<string, string>;
+  preferences?: Partial<WorkspacePreferences>;
+}): Promise<{ workspace: AiWorkspace }> {
+  return request('/ai/chat/workspaces', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function deleteAiWorkspace(id: string): Promise<{ success: boolean }> {
+  return request(`/ai/chat/workspaces/${encodeURIComponent(id)}`, {
+    method: 'DELETE'
+  });
+}
+
+export async function sendAiChatMessage(
+  conversationId: string,
+  payload: {
+    message: string;
+    contextType?: ChatContextType;
+    contextId?: string | null;
+    scopeMode?: WorkspaceScopeMode;
+    selectedRepos?: string[];
+    branchByRepo?: Record<string, string>;
+    preferences?: Partial<WorkspacePreferences>;
+    attachments?: AiChatAttachmentPayload[];
+  }
+): Promise<{
+  conversation: AiChatConversation;
+  userMessage: AiChatMessage;
+  assistantMessage: AiChatMessage;
+}> {
+  return request(`/ai/chat/conversations/${encodeURIComponent(conversationId)}/messages`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+export interface GitHubTokenSummary {
+  id: string;
+  label: string;
+  tokenType: 'fine-grained' | 'classic' | 'oauth' | 'unknown';
+  maskedPreview: string;
+  githubLogin: string | null;
+  scopes: string[];
+  rateLimitRemaining: number | null;
+  rateLimitLimit: number | null;
+  rateLimitReset: number | null;
+  isActive: boolean;
+  isMultiEnabled: boolean;
+  status: 'VALID' | 'INVALID' | 'RATE_LIMITED' | 'UNVERIFIED';
+  lastError: string | null;
+  lastUsedAt: string | null;
+  lastVerifiedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GitHubTokensResponse {
+  tokens: GitHubTokenSummary[];
+  envTokenConfigured: boolean;
+  activeTokenId: string | null;
+  multiPoolCount: number;
+}
+
+export async function fetchGitHubTokens(): Promise<GitHubTokensResponse> {
+  return request<GitHubTokensResponse>('/settings/github-tokens');
+}
+
+export async function saveGitHubToken(payload: {
+  token: string;
+  label?: string;
+  activate?: boolean;
+  multiEnabled?: boolean;
+}): Promise<{ token: GitHubTokenSummary }> {
+  return request('/settings/github-tokens', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function activateGitHubToken(id: string): Promise<{ token: GitHubTokenSummary }> {
+  return request(`/settings/github-tokens/${encodeURIComponent(id)}/activate`, {
+    method: 'POST'
+  });
+}
+
+export async function updateGitHubToken(
+  id: string,
+  payload: { label?: string; isMultiEnabled?: boolean }
+): Promise<{ token: GitHubTokenSummary }> {
+  return request(`/settings/github-tokens/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function verifyGitHubTokenById(id: string): Promise<{ token: GitHubTokenSummary }> {
+  return request(`/settings/github-tokens/${encodeURIComponent(id)}/verify`, {
+    method: 'POST'
+  });
+}
+
+export async function deleteGitHubToken(id: string): Promise<{ success: boolean }> {
+  return request(`/settings/github-tokens/${encodeURIComponent(id)}`, {
+    method: 'DELETE'
+  });
+}
+
+// ============================================================================
+// Local AI Model Hub API
+// ============================================================================
+
+export type ModelSuitabilityLevel = 'suitable' | 'constrained' | 'not_recommended' | 'unknown';
+
+export interface LocalAiHardwareProfile {
+  detectedAt: string;
+  os: string;
+  platform: string;
+  arch: string;
+  cpuModel: string;
+  cpuCores: number;
+  totalRamBytes: number;
+  freeRamBytes: number;
+  appleSiliconUnifiedMemory: boolean;
+  gpuName: string | null;
+  vramBytes: number | null;
+  diskFreeBytes: number | null;
+  diskTotalBytes: number | null;
+  detectionSource: 'detected' | 'manual_override';
+  notes: string[];
+}
+
+export interface LocalAiRuntimeOverview {
+  connected: boolean;
+  state: 'CONNECTED' | 'DISCONNECTED' | 'NO_MODELS_INSTALLED' | 'DOWNLOADING' | 'ERROR';
+  endpoint: string;
+  isLoopback: boolean;
+  version: string | null;
+  installedCount: number;
+  runningCount: number;
+  activeDownloadsCount: number;
+  defaultModel: string;
+  lastSuccessfulConnectionAt: string | null;
+  lastError: string | null;
+  deploymentNote: string;
+}
+
+export interface LocalAiCatalogEntry {
+  id: string;
+  name: string;
+  family: string;
+  publisher: string;
+  description: string;
+  categories: string[];
+  capabilities: string[];
+  variants: Array<{
+    tag: string;
+    parameterSize: string;
+    quantization?: string;
+    estimatedDownloadBytes?: number;
+    contextLength?: number;
+  }>;
+  defaultTag: string;
+  parameterSize?: string;
+  contextLength?: number;
+  estimatedDownloadBytes?: number;
+  license?: string;
+  sourceUrl: string;
+  catalogSource: 'ollama_library' | 'curated_registry';
+  availability: 'available' | 'unknown' | 'unavailable';
+  installed: boolean;
+  installedTags: string[];
+  suitability?: {
+    level: ModelSuitabilityLevel;
+    reason: string;
+    estimatedMemoryBytes: number | null;
+    isEstimate: true;
+  };
+}
+
+export interface LocalAiInstalledModel {
+  name: string;
+  model: string;
+  family?: string;
+  parameterSize?: string;
+  quantizationLevel?: string;
+  sizeBytes: number;
+  digest: string;
+  modifiedAt: string;
+  capabilities: string[];
+  contextLength?: number;
+  isRunning: boolean;
+  isDefault: boolean;
+  suitability: {
+    level: ModelSuitabilityLevel;
+    reason: string;
+    estimatedMemoryBytes: number | null;
+    isEstimate: true;
+  };
+}
+
+export interface LocalAiRunningModel {
+  name: string;
+  model: string;
+  sizeBytes: number;
+  sizeVramBytes: number;
+  processorSummary: string;
+  expiresAt: string;
+  contextLength?: number;
+}
+
+export interface LocalAiDownloadJob {
+  id: string;
+  modelName: string;
+  status: 'QUEUED' | 'DOWNLOADING' | 'VERIFYING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
+  phase: string;
+  totalBytes: number | null;
+  completedBytes: number | null;
+  percent: number | null;
+  indeterminate: boolean;
+  error?: string;
+  startedAt: string;
+  updatedAt: string;
+  completedAt?: string;
+}
+
+export interface LocalAiPlaygroundResult {
+  model: string;
+  prompt: string;
+  response: string;
+  latencyMs: number;
+  promptEvalCount: number | null;
+  evalCount: number | null;
+  tokensPerSecond: number | null;
+  validJson: boolean | null;
+  error?: string;
+}
+
+export type ReleascopeCapabilityKey =
+  | 'aiCommandCenter'
+  | 'incidentIntelligence'
+  | 'changeRisk'
+  | 'releaseReadiness'
+  | 'releaseNotes'
+  | 'repositoryQa'
+  | 'visionAnalysis'
+  | 'embedding';
+
+export type LocalAiAssignments = Record<ReleascopeCapabilityKey, string>;
+
+export async function fetchLocalAiRuntime(): Promise<LocalAiRuntimeOverview> {
+  return request('/local-ai/runtime');
+}
+
+export async function fetchLocalAiHardware(): Promise<LocalAiHardwareProfile> {
+  return request('/local-ai/hardware');
+}
+
+export async function updateLocalAiHardwareOverride(payload: {
+  reset?: boolean;
+  totalRamGb?: number;
+  vramGb?: number;
+  diskFreeGb?: number;
+  gpuName?: string;
+}): Promise<LocalAiHardwareProfile> {
+  return request('/local-ai/hardware', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function fetchLocalAiCatalog(params?: {
+  search?: string;
+  category?: string;
+  capability?: string;
+  installedFilter?: 'all' | 'installed' | 'not_installed';
+  suitabilityFilter?: 'all' | 'suitable' | 'constrained';
+  sortBy?: 'name' | 'size' | 'suitability';
+  refresh?: boolean;
+}): Promise<{
+  models: LocalAiCatalogEntry[];
+  totalCount: number;
+  liveRegistrySynced: boolean;
+  lastRefreshedAt?: string | null;
+}> {
+  const qs = new URLSearchParams();
+  if (params?.search) qs.set('search', params.search);
+  if (params?.category && params.category !== 'all') qs.set('category', params.category);
+  if (params?.capability && params.capability !== 'all') qs.set('capability', params.capability);
+  if (params?.installedFilter && params.installedFilter !== 'all') qs.set('installedFilter', params.installedFilter);
+  if (params?.suitabilityFilter && params.suitabilityFilter !== 'all') qs.set('suitabilityFilter', params.suitabilityFilter);
+  if (params?.sortBy) qs.set('sortBy', params.sortBy);
+  if (params?.refresh) qs.set('refresh', 'true');
+  const query = qs.toString();
+  return request(`/local-ai/catalog${query ? `?${query}` : ''}`);
+}
+
+export interface LocalAiResolveIdentifierResponse {
+  identifier: string;
+  baseName: string;
+  tag: string;
+  alreadyInstalled: boolean;
+  catalogMatch: LocalAiCatalogEntry | null;
+  libraryReachable: boolean | null;
+  suitability: {
+    level: ModelSuitabilityLevel;
+    reason: string;
+    estimatedMemoryBytes: number | null;
+    isEstimate: true;
+  };
+  sourceUrl: string;
+}
+
+export async function resolveLocalAiModelIdentifier(model: string): Promise<LocalAiResolveIdentifierResponse> {
+  return request('/local-ai/models/resolve', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model })
+  });
+}
+
+export async function fetchLocalAiInstalledModels(): Promise<{ models: LocalAiInstalledModel[] }> {
+  return request('/local-ai/models');
+}
+
+export async function fetchLocalAiRunningModels(): Promise<{ models: LocalAiRunningModel[] }> {
+  return request('/local-ai/models/running');
+}
+
+export async function pullLocalAiModel(model: string): Promise<{ job: LocalAiDownloadJob }> {
+  return request('/local-ai/models/pull', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model })
+  });
+}
+
+export async function fetchLocalAiDownloads(): Promise<{ downloads: LocalAiDownloadJob[] }> {
+  return request('/local-ai/downloads');
+}
+
+export async function cancelLocalAiDownload(id: string): Promise<{ job: LocalAiDownloadJob }> {
+  return request(`/local-ai/downloads/${encodeURIComponent(id)}/cancel`, { method: 'POST' });
+}
+
+export async function retryLocalAiDownload(id: string): Promise<{ job: LocalAiDownloadJob }> {
+  return request(`/local-ai/downloads/${encodeURIComponent(id)}/retry`, { method: 'POST' });
+}
+
+export async function activateLocalAiModel(name: string): Promise<{
+  activated: boolean;
+  model: string;
+  assignments: LocalAiAssignments;
+}> {
+  return request(`/local-ai/models/${encodeURIComponent(name)}/activate`, { method: 'POST' });
+}
+
+export async function unloadLocalAiModel(name: string): Promise<{ unloaded: boolean; model: string }> {
+  return request(`/local-ai/models/${encodeURIComponent(name)}/unload`, { method: 'POST' });
+}
+
+export async function deleteLocalAiModel(name: string): Promise<{ deleted: boolean; model: string }> {
+  return request(`/local-ai/models/${encodeURIComponent(name)}`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ confirm: true })
+  });
+}
+
+export async function testLocalAiModel(
+  name: string,
+  payload: { prompt: string; formatJson?: boolean; temperature?: number }
+): Promise<LocalAiPlaygroundResult> {
+  return request(`/local-ai/models/${encodeURIComponent(name)}/test`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function compareLocalAiModels(payload: {
+  models: string[];
+  prompt: string;
+  formatJson?: boolean;
+}): Promise<{ prompt: string; methodologyNote: string; results: LocalAiPlaygroundResult[] }> {
+  return request('/local-ai/compare', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function fetchLocalAiAssignments(): Promise<{ assignments: LocalAiAssignments }> {
+  return request('/local-ai/assignments');
+}
+
+export async function assignLocalAiCapabilityModel(
+  capability: ReleascopeCapabilityKey,
+  model: string
+): Promise<{ assignments: LocalAiAssignments }> {
+  return request('/local-ai/assignments', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ capability, model })
+  });
+}
+
+export async function clearLocalAiCapabilityModel(
+  capability: ReleascopeCapabilityKey
+): Promise<{ assignments: LocalAiAssignments }> {
+  return request(`/local-ai/assignments/${encodeURIComponent(capability)}`, {
+    method: 'DELETE'
+  });
+}

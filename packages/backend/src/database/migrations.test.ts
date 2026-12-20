@@ -28,10 +28,14 @@ describe('Database Migrations', () => {
 
     // Verify schema_migrations table contains all versions
     const records = db.prepare('SELECT version, name FROM schema_migrations ORDER BY version ASC').all() as { version: number; name: string }[];
-    expect(records.map(r => r.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(records.map(r => r.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     expect(records[5].name).toBe('006_multi_branch_monitoring');
     expect(records[6].name).toBe('007_code_studio');
     expect(records[7].name).toBe('008_app_settings');
+    expect(records[8].name).toBe('009_ai_chat');
+    expect(records[9].name).toBe('010_ai_workspaces');
+    expect(records[10].name).toBe('011_github_tokens');
+    expect(records[11].name).toBe('012_local_ai_downloads');
   });
 
   it('Migration 006 seeds default branch with DEFAULT_BRANCH_ONLY and SHA-256 branch IDs from existing repositories', () => {

@@ -10,12 +10,14 @@ import {
   Settings,
   CheckCircle2,
   Code2,
-  BookOpen
+  BookOpen,
+  BrainCircuit,
+  Cpu
 } from 'lucide-react';
 import { GithubIcon } from '../common/Icons';
 import { useRouter } from '../../router/Router';
 
-export type NavTab = 'overview' | 'monitoring' | 'ai' | 'code-studio' | 'explorer' | 'history' | 'methodology' | 'settings';
+export type NavTab = 'overview' | 'monitoring' | 'ai' | 'ai-chat' | 'local-ai' | 'code-studio' | 'explorer' | 'history' | 'methodology' | 'settings';
 
 export interface SidebarProps {
   activeTab: NavTab;
@@ -55,7 +57,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab, isOpen
       id: 'ai',
       label: 'AI Intelligence',
       icon: <Sparkles size={17} strokeWidth={2} />,
-      badge: 'Qwen 3B',
+      badge: 'Qwen 9B',
+      badgeVariant: 'accent'
+    },
+    {
+      id: 'ai-chat',
+      label: 'AI Command Center',
+      icon: <BrainCircuit size={17} strokeWidth={2} />,
+      badge: 'Local',
+      badgeVariant: 'accent'
+    },
+    {
+      id: 'local-ai',
+      label: 'Local AI Model Hub',
+      icon: <Cpu size={17} strokeWidth={2} />,
+      badge: 'Ollama',
       badgeVariant: 'accent'
     },
     {

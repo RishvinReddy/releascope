@@ -17,6 +17,11 @@ import { LandingRoadmap } from './LandingRoadmap';
 import { LandingGitHubGuide } from './LandingGitHubGuide';
 import { LandingCta } from './LandingCta';
 import { LandingFooter } from './LandingFooter';
+import { WinterCursorTrail } from './winter/WinterCursorTrail';
+import { WinterPageSnow } from './winter/WinterAtmosphere';
+import { WinterSectionDivider } from './winter/WinterSectionDivider';
+import { FrostReveal } from './winter/FrostReveal';
+import { WinterShowcaseBand } from './winter/WinterSceneElements';
 
 export const LandingPageView: React.FC = () => {
   const { scrollYProgress } = useScroll();
@@ -33,6 +38,8 @@ export const LandingPageView: React.FC = () => {
 
   return (
     <div className="landing-page-root">
+      <WinterPageSnow />
+      <WinterCursorTrail />
       <motion.div className="lp-scroll-progress" style={{ scaleX }} aria-hidden="true" />
       {/* 1. Sticky Navigation Header */}
       <LandingNavbar />
@@ -42,37 +49,73 @@ export const LandingPageView: React.FC = () => {
         <LandingHero />
 
         {/* 3. The Problem Section */}
-        <LandingProblem />
+        <FrostReveal>
+          <LandingProblem />
+        </FrostReveal>
+
+        <WinterSectionDivider variant="drift" />
 
         {/* 4. Features Grid (Active vs Upcoming) */}
-        <LandingFeatures />
+        <FrostReveal>
+          <LandingFeatures />
+        </FrostReveal>
+
+        <WinterSectionDivider variant="crystal" />
 
         {/* 5. How It Works (7-Step Pipeline) */}
-        <LandingHowItWorks />
+        <FrostReveal>
+          <LandingHowItWorks />
+        </FrostReveal>
 
         {/* 6. AI Intelligence Highlight (Local Qwen2.5-Coder Privacy) */}
-        <LandingAiIntelligence />
+        <FrostReveal>
+          <LandingAiIntelligence />
+        </FrostReveal>
 
-        {/* 7. Trust & Safety (Tripartite Formula & Hard Gate) */}
-        <LandingTrustSafety />
+        <WinterSectionDivider variant="drift" />
+
+        {/* 7. Trust & Safety Section */}
+        <FrostReveal>
+          <LandingTrustSafety />
+        </FrostReveal>
 
         {/* 8. Full Stack Technical Architecture */}
-        <LandingArchitecture />
+        <FrostReveal>
+          <LandingArchitecture />
+        </FrostReveal>
+
+        <WinterSectionDivider variant="crystal" />
 
         {/* 8b. Product Team */}
-        <LandingTeam />
+        <FrostReveal>
+          <LandingTeam />
+        </FrostReveal>
 
         {/* 9. Comprehensive Technical Specifications */}
-        <LandingTechSpecs />
+        <FrostReveal>
+          <LandingTechSpecs />
+        </FrostReveal>
+
+        <WinterSectionDivider variant="drift" />
 
         {/* 10. Interactive Application Preview Gallery */}
-        <LandingPreviewGallery />
+        <FrostReveal>
+          <LandingPreviewGallery />
+        </FrostReveal>
 
         {/* 11. Product Roadmap & Baseline Ledger */}
-        <LandingRoadmap />
+        <FrostReveal>
+          <LandingRoadmap />
+        </FrostReveal>
+
+        <WinterSectionDivider variant="crystal" />
 
         {/* 11b. GitHub Integration Onboarding Guide */}
-        <LandingGitHubGuide />
+        <FrostReveal>
+          <LandingGitHubGuide />
+        </FrostReveal>
+
+        <WinterShowcaseBand />
 
         {/* 12. Call to Action */}
         <LandingCta />

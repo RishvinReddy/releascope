@@ -14,7 +14,9 @@ const NAV_SECTIONS = [
 
 export const LandingNavbar: React.FC = () => {
   const { path, navigate } = useRouter();
-  const isJournalRoute = path.split(/[?#]/)[0].replace(/\/+$/, '') === '/journal';
+  const cleanPath = path.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+  const isJournalRoute = cleanPath === '/journal';
+  const isGuideRoute = cleanPath === '/guide' || cleanPath.startsWith('/guide/');
   const [activeSection, setActiveSection] = useState<string>('features');
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
 
@@ -58,6 +60,12 @@ export const LandingNavbar: React.FC = () => {
     navigate('/journal');
   };
 
+  const handleGuideClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    setMobileOpen(false);
+    navigate('/guide');
+  };
+
   return (
     <header className="lp-navbar" role="banner">
       <div className="lp-container lp-nav-content">
@@ -88,6 +96,16 @@ export const LandingNavbar: React.FC = () => {
                 </a>
               </li>
             ))}
+            <li>
+              <a
+                href="/guide"
+                className={`lp-nav-link${isGuideRoute ? ' active' : ''}`}
+                aria-current={isGuideRoute ? 'page' : undefined}
+                onClick={handleGuideClick}
+              >
+                User Guide
+              </a>
+            </li>
             <li>
               <a
                 href="/journal"
@@ -137,6 +155,14 @@ export const LandingNavbar: React.FC = () => {
             {item.label}
           </a>
         ))}
+        <a
+          href="/guide"
+          className={`lp-nav-link${isGuideRoute ? ' active' : ''}`}
+          aria-current={isGuideRoute ? 'page' : undefined}
+          onClick={handleGuideClick}
+        >
+          User Guide
+        </a>
         <a
           href="/journal"
           className={`lp-nav-link${isJournalRoute ? ' active' : ''}`}

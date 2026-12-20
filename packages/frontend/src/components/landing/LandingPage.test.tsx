@@ -144,4 +144,30 @@ describe('LandingPageView Component', () => {
     fireEvent.click(ctaButtons[0]);
     expect(window.location.pathname).toBe('/app');
   });
+
+  it('renders layered Winter Atmosphere as aria-hidden and skips cursor trail under prefers-reduced-motion', () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn()
+    }));
+
+    const { container } = render(
+      <Router>
+        <LandingPageView />
+      </Router>
+    );
+
+    expect(container.querySelector('.lp-aurora-layer')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelectorAll('.lp-snow-layer').length).toBe(3);
+    expect(container.querySelectorAll('.lp-winter-divider, .lp-winter-drift-divider').length).toBe(6);
+
+    fireEvent.pointerMove(window, { clientX: 120, clientY: 120 });
+    expect(container.querySelector('.lp-cursor-trail-layer')).toBeNull();
+  });
 });

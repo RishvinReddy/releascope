@@ -40,6 +40,7 @@ import { AiInterpretationSection } from './AiInterpretationSection';
 import { DirectionalDiffSection } from './DirectionalDiffSection';
 import { RemediationValidationSection } from './RemediationValidationSection';
 import { FinalAssessmentSection } from './FinalAssessmentSection';
+import { AiLifecycleWorkbench } from './AiLifecycleWorkbench';
 import './ai-intelligence.css';
 
 export const AiIntelligenceView: React.FC = () => {
@@ -448,7 +449,10 @@ export const AiIntelligenceView: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. Filter & Search Toolbar */}
+      {/* 3. Lifecycle AI Intelligence Workbench */}
+      <AiLifecycleWorkbench />
+
+      {/* 4. Filter & Search Toolbar */}
       <section className="ai-toolbar" aria-label="Filter commit reviews">
         <div className="ai-toolbar-filters">
           <div className="ai-control-field">

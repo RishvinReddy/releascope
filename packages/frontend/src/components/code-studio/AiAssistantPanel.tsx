@@ -18,10 +18,12 @@ interface ChatMessage {
   content: string;
   timestamp: string;
   contextPath?: string;
+  model?: string;
 }
 
 interface AiAssistantPanelProps {
   activeTab: CodeStudioOpenTab | null;
+  activeModel?: string;
   onExplainCode: (instruction?: string) => Promise<void>;
   onAnalyzeCode: (scope: string) => Promise<void>;
   onGeneratePatch: (prompt: string, operation: string) => Promise<void>;
@@ -32,6 +34,7 @@ interface AiAssistantPanelProps {
 
 export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
   activeTab,
+  activeModel = 'qwen3.5:9b',
   onExplainCode,
   onAnalyzeCode,
   onGeneratePatch,
@@ -74,7 +77,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
             <Sparkles size={14} />
           </div>
           <div>
-            <div className="cs-assistant-title">AI Assistant (Qwen 3B)</div>
+            <div className="cs-assistant-title">AI Assistant ({activeModel})</div>
             <div className="cs-assistant-sub">Local Ollama Inference</div>
           </div>
         </div>
@@ -104,7 +107,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
           disabled={!activeTab || loadingAi}
           onClick={() => onExplainCode()}
           className="cs-quick-action-btn"
-          title="Explain active file with Qwen2.5-Coder"
+          title={`Explain active file with ${activeModel}`}
         >
           <HelpCircle size={13} color="#315EFB" />
           <span>Explain</span>
@@ -163,7 +166,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
               className={`cs-chat-bubble ${msg.role === 'user' ? 'user' : 'assistant'}`}
             >
               <div className="cs-chat-bubble-header">
-                <span>{msg.role === 'user' ? 'You' : 'Qwen2.5-Coder 3B'}</span>
+                <span>{msg.role === 'user' ? 'You' : msg.model || activeModel}</span>
                 <span>{msg.timestamp}</span>
               </div>
               <div className="cs-chat-content-text">{msg.content}</div>
@@ -187,7 +190,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
         {loadingAi && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px', borderRadius: '8px', background: '#F8FAFD', border: '1px solid #D5DEEC', fontSize: '11px', color: '#315EFB' }}>
             <Cpu size={14} className="animate-spin" color="#315EFB" />
-            <span style={{ fontWeight: 600 }}>Qwen2.5-Coder is thinking...</span>
+            <span style={{ fontWeight: 600 }}>{activeModel} is thinking...</span>
           </div>
         )}
 

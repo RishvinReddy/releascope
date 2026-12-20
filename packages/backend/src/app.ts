@@ -12,10 +12,12 @@ import { analysisRouter } from './routes/analysis.router.js';
 import { githubAccountRouter } from './routes/github.account.router.js';
 import { monitoringRouter } from './routes/monitoring.router.js';
 import { aiRouter } from './routes/ai.router.js';
+import { aiChatRouter } from './routes/ai-chat.router.js';
 import { awsRouter } from './routes/aws.router.js';
 import { demoRouter } from './routes/demo.router.js';
 import { settingsRouter } from './routes/settings.router.js';
 import { codeStudioRouter } from './modules/code-studio/code-studio.router.js';
+import { ollamaManagementRouter } from './modules/ollama-management/ollama-management.router.js';
 
 export function createApp(customConfig?: Partial<AppConfig>): express.Application {
   const activeConfig: AppConfig = { ...config, ...customConfig };
@@ -58,6 +60,8 @@ export function createApp(customConfig?: Partial<AppConfig>): express.Applicatio
   app.use('/api', githubAccountRouter);
   app.use('/api', monitoringRouter);
   app.use('/api', aiRouter);
+  app.use('/api', aiChatRouter);
+  app.use('/api', ollamaManagementRouter);
   app.use('/api', awsRouter);
   app.use('/api', demoRouter);
   app.use('/api', settingsRouter);
