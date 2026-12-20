@@ -1,63 +1,72 @@
-<div align="center">
+# Releascope
 
-  <img src="assets/logo-horizontal.png" alt="Releascope — See the evidence. Ship with confidence." width="100%" />
+**Software Delivery Intelligence & Release Assurance** — *See the evidence. Ship with confidence.*
 
-  <br />
-  <br />
+Releascope (built on the DeployPulse TypeScript monorepo) monitors GitHub Actions workflows, redacts secrets from CI logs, diagnoses failures using 47 deterministic rules, supports optional local AI investigation via Ollama, and enforces evidence-backed release gates.
 
-  [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-  [![React](https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-  [![Node.js](https://img.shields.io/badge/Node.js-LTS-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
-  [![SQLite](https://img.shields.io/badge/SQLite-WAL%20Mode-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-  [![Ollama](https://img.shields.io/badge/Ollama-Local%20Daemon-white?style=for-the-badge&logo=ollama&logoColor=black)](https://ollama.com/)
-  [![AWS S3](https://img.shields.io/badge/AWS-S3%20Evidence%20Vault%20(Mock--Tested)-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)](https://aws.amazon.com/s3/)
-  [![Vitest](https://img.shields.io/badge/Vitest-546%2F546%20Passed-FCC72B?style=for-the-badge&logo=vitest&logoColor=black)](https://vitest.dev/)
-
-  <h3>Releascope — See the evidence. Ship with confidence.</h3>
-
-  <p align="center">
-    <b>Software Delivery Intelligence &amp; Release Assurance</b> built on the DeployPulse TypeScript monorepo.<br />
-    <b>AI assists. Evidence validates. Engineers decide.</b>
-  </p>
-
-  <p align="center">
-    <a href="docs/README.md">Documentation Index</a> •
-    <a href="docs/submission/PROJECT_OVERVIEW.md">Submission Dossier</a> •
-    <a href="docs/submission/SYSTEM_ARCHITECTURE.md">Architecture</a> •
-    <a href="docs/submission/DEMO_GUIDE.md">Winter Relief Demo</a> •
-    <a href="docs/submission/SECURITY_AND_PRIVACY.md">Security</a> •
-    <a href="docs/submission/TESTING_AND_VALIDATION.md">Test Results</a>
-  </p>
-
-</div>
+**Core Principle:** *AI assists. Evidence validates. Engineers decide.*
 
 ---
 
-## Overview & The Problem
+## Production URLs
 
-Engineering teams shipping critical software face noisy multi-megabyte CI logs, fragmented GitHub visibility, and cloud AI review bots that hallucinate diff polarity or bypass failing tests. Releascope combines **47 deterministic diagnostic rules**, **local Ollama inference (`qwen3.5:9b`)**, **directional diff grounding**, **Code Studio workspace validation**, and **optional Amazon S3 evidence archival** in a single local-first platform.
+| Service | URL |
+| :--- | :--- |
+| **Releascope Frontend** | https://main.d2t0fkmgdd1yme.amplifyapp.com |
+| **Backend API** | https://13.206.198.78.sslip.io |
+| **Backend Health Endpoint** | https://13.206.198.78.sslip.io/api/health |
+| **Source Repository** | https://github.com/RishvinReddy/releascope |
+
+---
+
+## Team — Build Bros (`CBFR26`)
+
+Winter Hacks 2026 — Bharat Builds Tour. All four builders participate equally without hierarchy.
+
+| Member | Handle | Focus Areas | GitHub | LinkedIn | Portfolio |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Rishvin Reddy** | `@rishvinreddy` | Full-Stack, Cybersecurity, IoT, Blockchain | [RishvinReddy](https://github.com/RishvinReddy) | [LinkedIn](https://www.linkedin.com/in/rishvinreddy/) | [Portfolio](https://rishvin-reddy-portfolio.vercel.app/) · [Rishvin Labs](https://rishvin-labs.vercel.app/) |
+| **Navari Yashwanth Reddy** | `@yashwanthreddy` | Data Science, ML, Computer Vision, Full-Stack, IoT | [YashwanthNavari](https://github.com/YashwanthNavari) | [LinkedIn](https://www.linkedin.com/in/navari-yashwanth-reddy-4a7065357/) | [Portfolio](https://navariyashwanthreddy.vercel.app/) |
+| **Pocharam Gayathri** | `@gayathri_pocharam` | Data Science, Full-Stack, UI/UX, Smart Systems, IoT | [Gayathripocharam](https://github.com/Gayathripocharam) | [LinkedIn](https://www.linkedin.com/in/gayathripocharam/) | [Portfolio](https://gayathripocharam.github.io/) |
+| **Guggilla Yogamruth Reddy** | `@yogamruth` | Network Security, Cryptography, Biometrics, IoT | [YogamruthReddy](https://github.com/YogamruthReddy) | [LinkedIn](https://www.linkedin.com/in/yogamruthreddy/) | [Portfolio](https://yogamruthreddy.vercel.app/) |
+
+---
+
+## Problem & Approach
+
+Engineering teams face noisy multi-megabyte CI logs, fragmented GitHub workflow visibility, and cloud AI tools that hallucinate diff polarity or bypass failing checks. Releascope separates deterministic ground truth from AI advisory outputs: failing CI jobs and rule matches always block release regardless of LLM summaries.
+
+---
 
 ## Core Capabilities
 
-- **Telemetry & Continuous Monitoring (`/app`, `/app/monitor`):** Conditional ETag `304` polling across branches with Deletion Guard protection and live GitHub API quota tracking.
-- **Workflow Explorer & 47-Rule Diagnostics (`/app/explorer`, `/app/rules`):** Streams CI logs (10MB cap), strips secrets, and classifies failures across 10 deterministic categories.
-- **Winter Relief `0°C` Regression Demo (`POST /api/demo/winter-relief`):** Reproducible simulation demonstrating how a `temperature <= 0` → `temperature < 0` regression is caught and blocked.
-- **AI Intelligence & Command Center (`/app/ai`, `/app/ai-chat`):** 5 grounded AI pipelines plus multi-scope GitHub workspace chat backed by local Ollama (`127.0.0.1:11434`).
-- **Local AI Model Hub (`/app/local-ai`):** Discover models, check hardware estimates, pull via native Ollama `/api/pull`, benchmark in Playground, and assign workloads.
-- **Code Studio (`/app/studio`):** Path-validated workspace inspection, Monaco editing, revert, AI patch review, and static syntax validation.
-- **Encrypted GitHub Token Vault:** Store, verify, and pool multiple Fine-Grained PATs encrypted with `AES-256-GCM` in SQLite.
-- **In-App Documentation Centre (`/guide`):** 22-chapter interactive user & developer portal with search, API reference, and Mermaid diagrams.
+| Capability | Route / Endpoint | Summary |
+| :--- | :--- | :--- |
+| **Telemetry & Continuous Monitor** | `/app`, `/app/monitor` | Conditional ETag `304` polling (`30s` default), branch Deletion Guard, and live GitHub API quota tracking. |
+| **Workflow Explorer & 47-Rule Engine** | `/app/explorer`, `/app/rules` | Streams job logs (`10MB` cap), strips secrets, and classifies failures across 10 deterministic categories. |
+| **Winter Relief `0°C` Demo** | `POST /api/demo/winter-relief` | Reproducible simulation catching a `temperature <= 0` → `temperature < 0` boundary regression at `0°C`. |
+| **AI Intelligence & Command Center** | `/app/ai`, `/app/ai-chat` | 5 structured AI pipelines and 5-scope GitHub workspace chat using local Ollama (`qwen3.5:9b` default). |
+| **Local AI Model Hub** | `/app/local-ai` | Catalog discovery, hardware estimates, native Ollama `/api/pull` downloads, playground, and workload routing. |
+| **Code Studio** | `/app/studio` | Path-validated workspace tree, Monaco editor, revert support, AI patch review, and static syntax checks. |
+| **Encrypted GitHub Token Vault** | `/api/settings/github-tokens` | Stores Fine-Grained or Classic PATs encrypted with `AES-256-GCM` in SQLite with multi-token failover. |
+| **AWS S3 Evidence Vault (Optional)** | `/api/aws/evidence/archive` | Archives canonical JSON evidence bundles with `SHA-256` digests and `AES256` SSE-S3 encryption. |
+| **Documentation Centre** | `/guide`, `/guide/:slug` | 22-chapter interactive user, developer, API, architecture, and troubleshooting portal. |
 
-## Architecture
+---
 
-```mermaid
-flowchart LR
-    UI["React 18.3 SPA (Vite)"] --> API["Express 4 REST API (/api/*)"]
-    API --> DB["SQLite WAL + Migrations"]
-    API --> GH["GitHub REST API (ETag 304)"]
-    API --> OL["Local Ollama (127.0.0.1:11434)"]
-    API -. optional .-> S3["Amazon S3 Evidence Vault (SHA-256 + AES256)"]
-```
+## Architecture & Technology Stack
+
+| Layer | Technologies | Notes |
+| :--- | :--- | :--- |
+| **Frontend** | React `18.3.1`, TypeScript `5.7.3`, Vite `6.1.0`, Monaco Editor, Lucide | Served via Express static or standalone Vite/Amplify |
+| **Backend** | Node.js LTS, Express `4.21.2`, Zod `4.6.7`, Helmet `8.0.0` | 12 domain routers mounted under `/api` |
+| **Persistence** | `better-sqlite3` `13.0.3` (WAL mode) | Stores analyses, monitor state, workspaces, downloads, encrypted PATs |
+| **Local AI** | Ollama HTTP API (`http://127.0.0.1:11434`) | Loopback-guarded runtime; defaults to `qwen3.5:9b` |
+| **Cloud (Optional)** | `@aws-sdk/client-s3` `3.1194.0` | Enabled when `AWS_S3_BUCKET` is configured |
+
+**Data Flow:** `React 18.3 Frontend` → `Express 4 REST API (/api/*)` → `SQLite WAL` + `GitHub REST API (ETag 304)` + `Local Ollama (127.0.0.1:11434)` + optional `Amazon S3 Evidence Vault`.
+
+---
 
 ## Quick Start
 
@@ -71,31 +80,43 @@ npm run build
 node packages/backend/dist/server.js
 ```
 
-Verify startup: `curl -s http://localhost:3001/api/health`
+Verify local health: `curl -s http://localhost:3001/api/health`
 
-## Verification Summary (December 20, 2026)
+---
+
+## Verification Summary
 
 | Check | Result | Scope |
 | :--- | :--- | :--- |
-| `npm run typecheck` | **PASS** | `@deploypulse/shared`, `backend`, `frontend` |
+| `npm run typecheck` | **PASS** | `@deploypulse/shared`, `@deploypulse/backend`, `@deploypulse/frontend` |
 | `npm run build` | **PASS** | Shared `tsc`, Backend `tsc`, Frontend `vite build` |
 | Backend Tests (`vitest run`) | **432/432 PASS** | 47/47 test files |
-| Frontend Tests (`vitest run`) | **114/114 PASS** | 25/25 test files |
-| AWS S3 Integration | **Mock-Tested (7 tests)** | Live AWS upload requires user credentials |
+| Frontend Tests (`vitest run`) | **119/119 PASS** | 26/26 test files |
+| AWS S3 Integration | **Mock-Tested (7 tests)** | Live AWS upload requires runtime credentials |
+
+---
 
 ## Security & Known Limitations
 
-- **Deployment Boundary:** Targets localhost or controlled-network deployments; multi-user OAuth/RBAC is not implemented.
-- **Code Studio:** Uses application-level path validation and syntax checks, not an OS container sandbox.
-- **S3 Evidence Vault:** Generates `SHA-256` hashes with `AES256` SSE-S3; true WORM requires configuring S3 Object Lock in AWS.
+| Area | Current State & Boundary |
+| :--- | :--- |
+| **Authentication** | Multi-user OAuth/RBAC is not implemented; deploy behind localhost, VPN, or an authenticating reverse proxy. |
+| **Code Studio** | Enforces application-level path-traversal rejection and syntax checks, not an OS container sandbox. |
+| **AWS S3 Evidence Vault** | Generates `SHA-256` digests with `AES256` SSE-S3; true WORM requires configuring S3 Object Lock in AWS. |
+| **Network Scope** | AI inference runs locally via Ollama, while GitHub integration and optional S3 archival communicate externally. |
 
-See [SECURITY.md](SECURITY.md) and [docs/submission/LIMITATIONS_AND_FUTURE_SCOPE.md](docs/submission/LIMITATIONS_AND_FUTURE_SCOPE.md).
+---
 
-## Team — Build Bros (`CBFR26`)
+## Documentation Index
 
-- **Rishvin Reddy** (`@rishvinreddy`)
-- **Navari Yashwanth Reddy** (`@yashwanthreddy`)
-- **Pocharam Gayathri** (`@gayathri_pocharam`)
-- **Yogamruth Reddy** (`@yogamruth`)
+| Document | Link |
+| :--- | :--- |
+| **Documentation Index** | [docs/README.md](docs/README.md) |
+| **Submission Dossier** | [docs/submission/PROJECT_OVERVIEW.md](docs/submission/PROJECT_OVERVIEW.md) |
+| **System Architecture** | [docs/submission/SYSTEM_ARCHITECTURE.md](docs/submission/SYSTEM_ARCHITECTURE.md) |
+| **Winter Relief Demo Guide** | [docs/submission/DEMO_GUIDE.md](docs/submission/DEMO_GUIDE.md) |
+| **Security & Privacy** | [SECURITY.md](SECURITY.md) · [docs/submission/SECURITY_AND_PRIVACY.md](docs/submission/SECURITY_AND_PRIVACY.md) |
+| **Testing & Validation** | [docs/submission/TESTING_AND_VALIDATION.md](docs/submission/TESTING_AND_VALIDATION.md) |
+| **Changelog** | [CHANGELOG.md](CHANGELOG.md) |
 
 Licensed under the [MIT License](LICENSE).
