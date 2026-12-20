@@ -80,7 +80,7 @@ export const config: AppConfig = {
   appVersion: '1.0.0',
   maxLogSizeBytes: process.env.MAX_LOG_SIZE_BYTES ? parseInt(process.env.MAX_LOG_SIZE_BYTES, 10) : 10 * 1024 * 1024, // 10MB default
   ollamaBaseUrl: process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434',
-  ollamaModel: process.env.OLLAMA_MODEL || 'qwen2.5-coder:3b',
+  ollamaModel: process.env.OLLAMA_MODEL || 'qwen3.5:9b',
   ollamaEnabled: process.env.OLLAMA_ENABLED !== 'false',
   ollamaTimeoutMs: process.env.OLLAMA_TIMEOUT_MS ? parseInt(process.env.OLLAMA_TIMEOUT_MS, 10) : 180000,
   ollamaMaxRetries: process.env.OLLAMA_MAX_RETRIES ? parseInt(process.env.OLLAMA_MAX_RETRIES, 10) : 1,

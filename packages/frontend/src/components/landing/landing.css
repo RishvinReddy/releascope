@@ -732,15 +732,24 @@
    ============================================================================== */
 .lp-pipeline-grid {
   display: grid;
-  grid-template-columns: 360px 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  align-items: start;
+  align-items: stretch;
+}
+
+.lp-pipeline-grid > .lp-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .lp-stage-list {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 8px;
+  height: 100%;
 }
 
 .lp-stage-btn {

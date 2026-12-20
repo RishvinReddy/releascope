@@ -28,7 +28,7 @@ export class AiService {
     const queueStats = this.repo.getQueueStats();
     const stats = this.repo.getStats();
 
-    const activeModel = this.ollama.getTargetModel() || config.ollamaModel || 'qwen2.5-coder:3b';
+    const activeModel = this.ollama.getTargetModel() || config.ollamaModel || 'qwen3.5:9b';
 
     return {
       runtimeAvailable: health.status === 'READY',

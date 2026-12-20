@@ -62,7 +62,7 @@ export class OllamaClient {
     maxRetries?: number;
   }) {
     this.baseUrl = options?.baseUrl || config.ollamaBaseUrl || 'http://127.0.0.1:11434';
-    this.defaultModel = options?.defaultModel || config.ollamaModel || 'qwen2.5-coder:3b';
+    this.defaultModel = options?.defaultModel || config.ollamaModel || 'qwen3.5:9b';
     this.timeoutMs = options?.timeoutMs || config.ollamaTimeoutMs || 180000;
     this.maxRetries = options?.maxRetries ?? config.ollamaMaxRetries ?? 1;
   }

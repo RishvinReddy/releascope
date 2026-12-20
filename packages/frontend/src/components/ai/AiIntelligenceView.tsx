@@ -72,7 +72,7 @@ export const AiIntelligenceView: React.FC = () => {
   const [ollamaStarting, setOllamaStarting] = useState(false);
   const [ollamaStopping, setOllamaStopping] = useState(false);
   const [ollamaCheckInfo, setOllamaCheckInfo] = useState<OllamaCheckResponse | null>(null);
-  const [selectedModelInput, setSelectedModelInput] = useState('qwen2.5-coder:3b');
+  const [selectedModelInput, setSelectedModelInput] = useState('qwen3.5:9b');
   const [ollamaFeedback, setOllamaFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
   const loadData = useCallback(async (quiet = false) => {
@@ -292,7 +292,7 @@ export const AiIntelligenceView: React.FC = () => {
   };
 
   const runtimeOnline = Boolean(status?.runtimeAvailable);
-  const activeModel = status?.modelName || 'qwen2.5-coder:3b';
+  const activeModel = status?.modelName || 'qwen3.5:9b';
 
   return (
     <div className="ai-ws" role="main" aria-label="AI Commit Intelligence Workspace">
@@ -848,7 +848,7 @@ export const AiIntelligenceView: React.FC = () => {
                   <input
                     id="ollama-model-input"
                     type="text"
-                    placeholder="e.g. qwen2.5-coder:3b"
+                    placeholder="e.g. qwen3.5:9b"
                     value={selectedModelInput}
                     onChange={(e) => setSelectedModelInput(e.target.value)}
                     required
